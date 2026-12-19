@@ -4,6 +4,50 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.53, 19. Dezember 2026
+
+
+Der Fokus landet beim Start im Menü
+
+- Windows holt das Fenster nach vorn, bevor der erste Bildschirm fertig
+  aufgebaut ist. In dieser Lücke hing der Tastatur-Fokus am Dokument selbst.
+  Der Screenreader las dann von ganz oben, also die Kopfzeile, und die
+  Pfeiltasten bewegten nur noch seinen Lesecursor, statt im Menü zu wandern.
+- Jetzt wird der Fokus nach dem Aufbau in drei Anläufen nachgesetzt, bis er
+  wirklich im Bildschirm steht. Er landet auf dem ersten Menüpunkt,
+  Charakterverwaltung.
+- Kommt Skularis aus dem Hintergrund zurück, wird der aktuelle Punkt einmal
+  neu gesetzt, damit der Screenreader sagt, wo man steht. Ein offenes
+  Textfeld bleibt unberührt, damit die Schreibmarke nicht springt.
+
+Escape holt den Fokus zurück
+
+- Steht der Fokus außerhalb des Bildschirms, in der Kopfzeile oder im Nichts,
+  holt Escape ihn zuerst zurück in das Menü, ohne eine Ebene zu verlassen.
+  Mehrfaches Escape führt also verlässlich zurück auf einen Menüeintrag.
+
+Tabulator im Hauptmenü
+
+- Im Hauptmenü, und nur dort, wechselt der Tabulator zwischen Menü und
+  Kopfzeile: erst auf den Schalter H, dann weiter durch M, Zurück, i,
+  Lautstärke, Sprache, A plus und A minus, hinter dem letzten Schalter wieder
+  zurück ins Menü. Umschalt und Tabulator läuft rückwärts.
+- Pfeil hoch oder runter bringt aus der Kopfzeile wie bisher sofort zurück in
+  den Bildschirm.
+
+Ansagen laufen unabhängig vom Zeichentakt
+
+- Eine Ansage wartete bisher auf den nächsten Zeichentakt des Fensters. Lag
+  ein anderes Fenster davor, konnte sie dadurch liegenbleiben. Jetzt läuft
+  nach 60 Millisekunden eine Notbremse, die den Text auf jeden Fall in die
+  Ansagezeile schreibt.
+- Das Umschalten der Sprachausgabe meldet sich jetzt auch im Moment des
+  Ausschaltens noch mit "Sprachausgabe aus".
+- Skularis wird nicht mehr gedrosselt, wenn das Fenster verdeckt oder
+  minimiert ist. Töne und Ansagen liefen sonst nur noch im Schneckentempo,
+  wenn etwa Discord davor lag.
+
+
 Version 1.52, 19. Dezember 2026
 
 
