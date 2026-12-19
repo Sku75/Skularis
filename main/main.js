@@ -241,6 +241,11 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       spellcheck: false,
+      // Nicht drosseln, wenn das Fenster verdeckt oder minimiert ist. Electron
+      // haelt sonst Zeichentakt und Zeitgeber an — bei einem blinden Nutzer, der
+      // das Fenster gar nicht sehen muss und etwa Discord davor liegen hat,
+      // waeren damit Ansagen und Toene stehengeblieben.
+      backgroundThrottling: false,
     },
     show: false,
   });

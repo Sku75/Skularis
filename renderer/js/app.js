@@ -279,9 +279,12 @@ export function sprachausgabeUmschalten() {
   if (st) st.textContent = neu ? 'Sprache an' : 'Sprache aus';
   if (neu) sprache.sage('Sprachausgabe aktiviert.');
   else {
-    const el = document.getElementById('sr-live');
+    // sageImmer laeuft trotz abgeschalteter Sprachausgabe und benutzt denselben
+    // abgesicherten Weg wie jede andere Ansage (mit Notbremse, falls der
+    // Bildaufbau steht). Vorher stand hier ein eigenes requestAnimationFrame,
+    // das bei verdecktem Fenster nie feuerte.
     const taste = shortcuts.comboText('sprache') || 'Strg T';
-    if (el) { el.textContent = ''; requestAnimationFrame(() => { el.textContent = `Sprachausgabe deaktiviert. ${taste} schaltet wieder ein.`; }); }
+    sprache.sageImmer(`Sprachausgabe deaktiviert. ${taste} schaltet wieder ein.`);
   }
 }
 

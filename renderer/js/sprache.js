@@ -80,6 +80,13 @@ let _letzterText = '';
 let _letzteZeit = -100000;
 const DUBLETTE_MS = 150;
 const _pendingRaf = {};
+// Notbremse, falls der Bildaufbau steht: requestAnimationFrame feuert NICHT,
+// solange das Fenster verdeckt oder minimiert ist (Chromium drosselt dann den
+// Zeichentakt). Frueher blieb die Ansage in genau dem Fall ewig haengen und
+// NVDA sagte gar nichts mehr, obwohl das Programm arbeitete. Jetzt laeuft
+// parallel eine Uhr; wer zuerst kommt, schreibt den Text, der andere wird
+// abgeraeumt.
+const NOTBREMSE_MS = 60;
 function ansagen(elId, text) {
   const el = document.getElementById(elId);
   if (!el) return;
@@ -97,8 +104,27 @@ function ansagen(elId, text) {
   // Mehrere Ansagen im SELBEN Frame (Bildschirm-Titel + onShow-Ansage +
   // Aktions-Rueckmeldung nach screen.refresh) zu EINER zusammenfassen: die letzte
   // gewinnt. So liest NVDA beim Oeffnen/Auffrischen nicht Titel UND Ansage getrennt.
-  if (_pendingRaf[elId]) cancelAnimationFrame(_pendingRaf[elId]);
-  _pendingRaf[elId] = requestAnimationFrame(() => { _pendingRaf[elId] = 0; el.textContent = text + marker; });
+  const offen = _pendingRaf[elId];
+  if (offen) { cancelAnimationFrame(offen.raf); clearTimeout(offen.uhr); }
+  const schreibe = () => {
+    const p = _pendingRaf[elId];
+    if (!p) return;
+    cancelAnimationFrame(p.raf);
+    clearTimeout(p.uhr);
+    _pendingRaf[elId] = 0;
+    el.textContent = text + marker;
+  };
+  _pendingRaf[elId] = { raf: requestAnimationFrame(schreibe), uhr: setTimeout(schreibe, NOTBREMSE_MS) };
+}
+
+/**
+ * Ansage, die AUCH bei abgeschalteter Sprachausgabe laeuft. Nur fuer die eine
+ * Meldung, die sonst niemand mehr hoeren koennte: dass die Sprachausgabe gerade
+ * abgeschaltet wurde und mit welcher Taste sie zurueckkommt.
+ */
+export function sageImmer(text) {
+  if (!text) return;
+  ansagen('sr-live', _aufbereiten(text));
 }
 
 /**
