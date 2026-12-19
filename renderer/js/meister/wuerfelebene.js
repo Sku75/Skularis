@@ -36,7 +36,7 @@ function schreibeErgebnis(id, kurz) {
   const feld = document.querySelector(`[data-ergebnis="${id}"]`);
   if (feld) feld.textContent = kurz;
   const schalter = document.querySelector(`[data-ergebnis-ziel="${id}"]`);
-  if (schalter) { delete schalter.__detailText; delete schalter.__detailCache; }
+  if (schalter) { delete schalter.__detailCache; }
 }
 
 function mitLetztem(id, basis) {

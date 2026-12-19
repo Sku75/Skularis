@@ -25,6 +25,8 @@ import {
 } from '../core/character.js';
 import { gesamtEP } from '../core/regeln.js';
 import { assistentSeite, listenSchalter } from './assistent-seite.js';
+import { infoZeile } from './widgets.js';
+import { bauInfo } from '../core/infotext.js';
 import { aussehenInhalt } from './aussehen.js';
 import { statusInhalt, finanzenInhalt, STATUS_STANDARD, FINANZEN_STANDARD } from './status-finanzen.js';
 import { eigenheitenInhalt } from './eigenheiten.js';
@@ -54,20 +56,30 @@ async function ladePaket(pfad) {
   return p;
 }
 
+/**
+ * Was ein Paket (Spezies, Kultur, Profession) mitbringt — gegliedert fuer das
+ * Info-Fenster.
+ *
+ * Bis 1.50 war das EINE lange Zeichenkette. Das Fenster zerlegte sie notduerftig
+ * an Satzpunkten, es gab keine Ueberschriften, und Strg mit Pfeil (von
+ * Ueberschrift zu Ueberschrift springen) lief ins Leere. Seit 1.51 wird dieselbe
+ * Information mit bauInfo aufgebaut wie ueberall sonst: eine Ueberschrift je
+ * Abschnitt und darunter eine Zeile je Eintrag.
+ */
 function fasseZusammen(paket) {
   const db = editor.getDb();
-  const t = [];
+  const abschnitte = [];
   const a = Object.entries(paket.attribute || {}).filter(([, v]) => v)
     .map(([k, v]) => `${k} ${v > 0 ? 'plus ' : ''}${v}`);
-  if (a.length) t.push('Attribute: ' + a.join(', '));
+  if (a.length) abschnitte.push(['Attribute', a]);
   const v = (paket.vorteile || []).map(x => (typeof x === 'string' ? x : x.name));
-  if (v.length) t.push('Vorteile: ' + v.join(', '));
+  if (v.length) abschnitte.push(['Vorteile', v]);
   const f = Object.entries(paket.fertigkeiten || {}).filter(([, fe]) => fe.wert > 0)
     .map(([n, fe]) => `${n} ${fe.wert}`);
-  if (f.length) t.push('Fertigkeiten: ' + f.join(', '));
-  if ((paket.talente || []).length) t.push('Talente: ' + paket.talente.join(', '));
-  t.push(`Kostet ${gesamtEP(paket, db).total} EP`);
-  return t.join('. ');
+  if (f.length) abschnitte.push(['Fertigkeiten', f]);
+  if ((paket.talente || []).length) abschnitte.push(['Talente', paket.talente]);
+  abschnitte.push(['Kosten', `Kostet ${gesamtEP(paket, db).total} EP`]);
+  return bauInfo(abschnitte);
 }
 
 // --- Neuaufbau ohne Datenverlust -----------------------------------------
@@ -344,20 +356,14 @@ function abschlussSeite() {
     inhalt: (box) => {
       const char = editor.getChar();
       const frei = editor.aktualisiere();
-      const zeile = (text) => {
-        const d = document.createElement('div');
-        d.className = 'db-row ed-info';
-        d.tabIndex = 0;
-        d.textContent = text;
-        d.setAttribute('data-sr-label', text);
-        d.dataset.srValue = text;
-        d.setAttribute('aria-label', text);
-        box.appendChild(d);
-      };
-      zeile(`Name: ${char.name || 'ohne Namen'}`);
-      zeile(`Spezies: ${char.spezies || 'keine'}, Heimat: ${char.heimat || 'keine'}`);
-      zeile(`Eigenheiten: ${(char.eigenheiten || []).length}`);
-      zeile(`Erfahrungspunkte: ${char.erfahrung.gesamt} gesamt, ${char.erfahrung.ausgegeben} ausgegeben, ${frei} frei`);
+      // Der Standardbaustein statt eines Nachbaus (1.51): Der Nachbau trug ein
+      // aria-label, das dem sichtbaren Text entsprach — genau das liest NVDA
+      // zweimal — und brachte keine Vollinfo fuers Info-Fenster mit.
+      const zeile = (text, detail) => box.appendChild(infoZeile(text, detail));
+      zeile(`Name: ${char.name || 'ohne Namen'}`, 'Der Name, unter dem der Held gespeichert wird. Im Editor lässt er sich jederzeit ändern.');
+      zeile(`Spezies: ${char.spezies || 'keine'}, Heimat: ${char.heimat || 'keine'}`, 'Was die gewählten Pakete eingetragen haben. Beides steht im Editor unter Beschreibung.');
+      zeile(`Eigenheiten: ${(char.eigenheiten || []).length}`, 'So viele Eigenheiten sind beschrieben. Ilaris empfiehlt drei bis fünf.');
+      zeile(`Erfahrungspunkte: ${char.erfahrung.gesamt} gesamt, ${char.erfahrung.ausgegeben} ausgegeben, ${frei} frei`, 'Die freien Punkte verteilst du im Editor weiter, zum Beispiel auf Fertigkeiten und Talente.');
     },
   });
 }

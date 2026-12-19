@@ -4,6 +4,77 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.51, 19. Dezember 2026
+
+
+Optionen nach Themen sortiert
+
+- Das Optionen-Menü hatte vier Bereichslisten, in denen Tasten, Töne und
+  Schrift durcheinanderstanden. Jetzt ist jeder Punkt ein Thema:
+  Sprachausgabe und Schrift, Audio und Lautstärke, Tastenbelegung, Neuerungen,
+  Über Skularis, Diagnose.
+- Eine EINSTELLUNG steht bei ihrem Thema und zeigt rechts die Taste, mit der
+  man sie überall erreicht. Das UMBELEGEN liegt geschlossen unter
+  Tastenbelegung, dort getrennt nach überall gültigen Tasten, festen Tasten,
+  Charakterverwaltung, Abenteuertisch und Meistertisch.
+- Neu erreichbar: Bedien-Töne ein und aus. Die Einstellung gab es, nur stand
+  sie in keinem Menü.
+- Lautstärke, Anwendungslautstärke und Schriftgröße lassen sich jetzt auch
+  direkt als Zahl eingeben, nicht mehr nur schrittweise.
+
+
+Info-Fenster: ein Text, ein Ort
+
+- Der Charaktereditor hat sein eigenes Info-Fenster beim Betreten wieder
+  ausgeschaltet. Grund war die Reihenfolge zweier Aufrufe: das Betreten des
+  Moduls schaltet den Begleiter aus, und das geschah eine Spur NACH dem
+  Einschalten. Im Editor und am Ende der geführten Erstellung lief das Fenster
+  deshalb gar nicht mit. Die Tische machen es seit jeher richtig.
+- Die eingeblendete Erklärung UNTER dem Inhalt ist ersatzlos entfallen. Sie
+  stammte aus der Zeit vor dem dauerhaften Fenster (1.41) und zeigte denselben
+  Text ein zweites Mal, als Fließtext, ohne Höhenbegrenzung und als letztes
+  Element unter der ganzen Liste. Bei den langen Listen, also Vorteile und
+  Fertigkeiten, stand sie damit hunderte Zeilen unter der gelesenen Zeile, und
+  die Seite wuchs und schrumpfte bei jedem Zeilenwechsel.
+- Das Fenster beginnt jetzt unter der Titelleiste, statt deren rechte Hälfte zu
+  überdecken. Die Höhe der Leiste wird mitgeführt und wächst mit der Schrift.
+- Bei 80 von 97 Aktionszeilen meldete das Fenster "Keine weiteren
+  Informationen", obwohl ein Hinweistext vorhanden war. Jetzt tritt der Hinweis
+  an die Stelle der fehlenden Vollinfo, wie im Standardmenü seit jeher.
+  Betroffen waren vor allem der Audio-Bereich, Gegner-Ansicht, Spielerinfos,
+  Inventar und Ausrüstung.
+- Wird eine Wertzeile mit Plus oder Minus verstellt, zieht das Fenster nach.
+  Darauf hörte bisher nur die weggefallene Leiste.
+- Verzögert geladene Texte, etwa die Pakete der geführten Erstellung, landen
+  nicht mehr im Fenster, wenn der Fokus inzwischen weitergewandert ist. Vorher
+  stand dort der Text der vorigen Zeile und blieb stehen.
+- Der Fenstertitel einer Wertzeile enthielt die Zeichen der Plus- und
+  Minus-Schalter, also "minus Mut: 12 plus". Jetzt steht dort der saubere
+  Vorlesetext der Zeile.
+- Die Einschränkungszeile in Meiner Initiativephase zeigte im Fenster die
+  Erschwernis vom Stand des ersten Aufrufs.
+
+
+Geführte Charaktererstellung
+
+- Spezies, Kultur und Profession zeigten ihren Inhalt als einen langen Text
+  ohne Überschriften. Strg mit Pfeil, also das Springen von Überschrift zu
+  Überschrift, lief dort ins Leere. Jetzt sind es Abschnitte wie überall sonst:
+  Attribute, Vorteile, Fertigkeiten, Talente, Kosten, mit einer Zeile je
+  Eintrag.
+- Die Abschlussseite und die Seite aus der Vorlage bauten ihre Zeilen von Hand
+  nach. Sie trugen einen Namen, der dem sichtbaren Text entsprach — genau das
+  liest NVDA zweimal — und hatten keine Erklärung fürs Info-Fenster. Jetzt
+  nutzen sie den Standardbaustein und bringen ihre Erklärung mit.
+- Die Überschriftzeile jeder Assistentenseite trug denselben doppelten Namen.
+- Das Filterfeld einer Assistentenseite erklärt sich jetzt selbst.
+
+
+Kleinigkeiten
+
+- Der Bettler im Bestiarium hatte keinen einzigen Angriff. Er hat jetzt eine
+  Faust.
+
 Version 1.50, 9. November 2026
 
 

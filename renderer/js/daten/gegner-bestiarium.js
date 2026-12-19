@@ -163,7 +163,7 @@ export const BESTIARIUM = [
   {
     kategorie: "Stadtbewohner",
     gegner: [
-      { name: "Bettler", ws: 3, rs: 0, ini: 3, ausweichen: 4, angriffe: [], vorteile: [], manoever: [], notizen: "Hager und ausgezehrt, kennt aber jede Gasse und jeden Winkel der Stadt." },
+      { name: "Bettler", ws: 3, rs: 0, ini: 3, ausweichen: 4, angriffe: [a("Faust", 5, null, 0, 6, 0)], vorteile: [], manoever: [], notizen: "Hager und ausgezehrt, kennt aber jede Gasse und jeden Winkel der Stadt." },
       { name: "Straßenkind", ws: 3, rs: 0, ini: 5, ausweichen: 7, angriffe: [a("Faust", 6, null, 0, 6, 0)], vorteile: [], manoever: [], notizen: "Flink und diebisch, verschwindet lieber in der Menge als zu kämpfen." },
       { name: "Magd", ws: 4, rs: 0, ini: 3, ausweichen: 4, angriffe: [a("Besenstiel", 6, 6, 1, 6, 0)], vorteile: [], manoever: [], notizen: "Dient in einem Haushalt, weiß viel über die Herrschaft und ihre Gäste." },
       { name: "Marktweib", ws: 5, rs: 0, ini: 3, ausweichen: 4, angriffe: [a("Marktgewicht", 7, 6, 1, 6, 1)], vorteile: [], manoever: [], notizen: "Lautstark und schlagfertig, kennt jeden Klatsch und feilscht bis aufs Blut." },

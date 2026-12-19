@@ -18,6 +18,7 @@ import { menuScreen } from '../ui/menu-screen.js';
 import * as sprache from '../sprache.js';
 import * as sounds from '../sounds.js';
 import * as reiterHub from '../ui/reiter-hub.js';
+import * as modul from '../core/modul.js';
 import { ladeDb } from '../core/db-laden.js';
 import { createCharakter, neuberechne, verfuegbareEP } from '../core/character.js';
 import { zeigeEP, aktualisiereEP } from '../ui/ep-anzeige.js';
@@ -301,7 +302,12 @@ export function oeffneEditorHub(ersetzen) {
   _offen = true;
   // Modul-Lebenszyklus (1.20): der Editor ist das Modul charakter. Er hat keine
   // Netz-Dienste; der Eintrag haelt die Modul-Zustaende sauber getrennt.
-  import('../core/modul.js').then(m => m.betreteModul('charakter')).catch(() => {});
+  // WICHTIG: betreteModul SYNCHRON aufrufen (1.51). Es verlaesst zuerst das alte
+  // Modul, und verlasseModul() schaltet dabei den Begleiter aus. Als dynamischer
+  // Import lief dieses Ausschalten eine Mikrotask NACH dem Einschalten unten —
+  // der Editor und damit auch das Ende der gefuehrten Erstellung startete also
+  // ohne Info-Fenster. Die Tische machen es seit jeher synchron und richtig.
+  modul.betreteModul('charakter');
   // Info-Fenster rechts dauerhaft mitlaufen lassen (per Strg und I abschaltbar).
   import('../app.js').then(m => m.begleiterStarten && m.begleiterStarten()).catch(() => {});
   editorHub = reiterHub.oeffneHub({

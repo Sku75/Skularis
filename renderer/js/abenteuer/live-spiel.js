@@ -186,7 +186,6 @@ export function kampfwerteScreen() {
         btn.setAttribute('aria-label', anh ? `${o.label}. ${anh}` : o.label);
         btn.dataset.ergebnisZiel = o.id;
         btn.__detail = o.detail;
-        delete btn.__detailText;
         delete btn.__detailCache;
         const lab = document.createElement('span');
         lab.className = 'db-menu__label';
@@ -365,7 +364,9 @@ export function charakterstatusScreen() {
         einschrZeile.dataset.srValue = t;
         einschrZeile.setAttribute('aria-label', t);
         einschrZeile.__detail = mitErgebnis(EINSCHR_REGEL);
-        delete einschrZeile.__detailText;
+        // Auch den Zwischenspeicher des Info-Fensters verwerfen (1.51): sonst
+        // stand dort weiter die Erschwernis vom Stand des ersten Aufrufs.
+        delete einschrZeile.__detailCache;
         einschrZeile.dispatchEvent(new CustomEvent('detail-refresh', { bubbles: true }));
         return t;
       };

@@ -46,7 +46,7 @@ export function build() {
       },
       {
         label: 'Optionen',
-        hint: 'Sound und Schrift einstellen',
+        hint: 'Sprachausgabe, Schrift, Audio und Tastenbelegung',
         onSelect: () => import('./optionen.js').then(m => screen.push(m.build())),
       },
       {

@@ -3,7 +3,6 @@
  */
 import * as sounds from '../sounds.js';
 import * as sprache from '../sprache.js';
-import { alsText } from '../core/infotext.js';
 
 /**
  * Verstellbare Wertzeile (Attribut, Fertigkeit, Energie ...).
@@ -63,8 +62,9 @@ export function wertZeile(o) {
     // Knöpfe optisch sperren, wenn der Rand erreicht ist.
     btnMinus.disabled = v <= o.min;
     btnPlus.disabled = v >= o.max;
-    // Detail kann vom Wert abhängen (z. B. Probenwert) → Cache verwerfen
-    if (o.detail !== undefined) { row.__detail = o.detail; delete row.__detailText; }
+    // Detail kann vom Wert abhängen (z. B. Probenwert) → Zwischenspeicher des
+    // Info-Fensters verwerfen, sonst bliebe dort der Text zum alten Wert stehen.
+    if (o.detail !== undefined) { row.__detail = o.detail; delete row.__detailCache; }
     row.dispatchEvent(new CustomEvent('detail-refresh', { bubbles: true }));
   };
   render();
@@ -155,7 +155,15 @@ export function infoZeile(text, detail) {
   return row;
 }
 
-/** Aktionszeile als Schalter. Optionales Detail (Shift+Pfeil-runter / Detailbox). */
+/**
+ * Aktionszeile als Schalter. Optionales Detail fuer das Info-Fenster.
+ *
+ * Ohne eigenes Detail tritt der Hinweis an dessen Stelle (1.51). Das
+ * Standardmenue haelt es seit jeher so; hier fehlte dieser Rueckfall, weshalb
+ * das Info-Fenster bei 80 von 97 Aktionszeilen "Keine weiteren Informationen"
+ * meldete, obwohl ein Hinweistext vorhanden war (Audio-Bereich, Gegner-Ansicht,
+ * Spielerinfos, Inventar, Ausruestung).
+ */
 export function aktionZeile(label, onSelect, hint, detail) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -163,40 +171,29 @@ export function aktionZeile(label, onSelect, hint, detail) {
   b.textContent = label;
   if (hint) b.setAttribute('aria-label', `${label}. ${hint}`);
   if (detail !== undefined) b.__detail = detail;
+  else if (hint) b.__detail = hint;
   b.addEventListener('click', () => { sounds.playClick(); onSelect(); });
   return b;
 }
 
 /**
- * Hängt einen sichtbaren Detailbereich unter einen Wert-Bereich (ed-bereich) und
- * hält ihn beim Fokuswechsel aktuell. So sehen Sehende dieselbe Zusatzinfo, die
- * Blinde per Shift+Pfeil-runter hören (element.__detail). aria-hidden = nur visuell.
+ * Bis 1.50 hing hier eine zweite, sichtbare Detailleiste unter dem Bereich. Sie
+ * stammte aus der Zeit vor dem dauerhaften Info-Fenster (1.41) und war der
+ * Ersatz fuer Sehende. Seit 1.41 steht derselbe Text rechts im Fenster, Zeile
+ * fuer Zeile und mit Ueberschriften. Die Leiste zeigte ihn ein zweites Mal als
+ * Fliesstext, ohne Hoehenbegrenzung, als LETZTES Element unter der ganzen Liste
+ * — bei den langen Listen (Vorteile, Fertigkeiten) also hunderte Zeilen
+ * unterhalb der gerade gelesenen Zeile, und die Seite wuchs und schrumpfte bei
+ * jedem Zeilenwechsel. Genau das war als "der Text wird unten komisch
+ * eingeblendet" gemeldet.
+ *
+ * Seit 1.51 gilt: EIN Text, EIN Ort. Die Funktion bleibt als Aufruf erhalten,
+ * baut aber nichts mehr — die rund 50 Aufrufstellen muessen dafuer nicht alle
+ * angefasst werden, und niemand kann die Leiste versehentlich wieder einbauen.
+ * Das 'detail-refresh'-Ereignis bleibt erlaubt und laeuft ins Leere.
  */
-export function verbindeDetail(wrap) {
-  const box = document.createElement('div');
-  box.className = 'ed-detail';
-  box.setAttribute('aria-hidden', 'true');
-  wrap.appendChild(box);
-
-  // Ein Detail kann ein String oder eine strukturierte Zeilenliste sein; für
-  // die sichtbare Detailleiste wird beides zu Text zusammengefasst.
-  const aktualisiere = () => {
-    const el = document.activeElement;
-    if (!el || !wrap.contains(el)) { box.textContent = ''; return; }
-    const d = el.__detail;
-    if (d === undefined || d === null) { box.textContent = ''; return; }
-    if (typeof d === 'function') {
-      Promise.resolve().then(() => d()).then((t) => {
-        if (document.activeElement === el) box.textContent = alsText(t);
-      }).catch(() => { box.textContent = ''; });
-      return;
-    }
-    box.textContent = alsText(d);
-  };
-
-  wrap.addEventListener('focusin', aktualisiere);
-  wrap.addEventListener('detail-refresh', aktualisiere);
-  return box;
+export function verbindeDetail(_wrap) {
+  return null;
 }
 
 /** Überschrift eines Abschnitts — nur visuell, NVDA bekommt die Ansage per aria-live. */

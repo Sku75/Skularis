@@ -58,7 +58,11 @@ export function assistentSeite(o) {
       h.textContent = o.titel;
       h.setAttribute('data-sr-label', o.titel);
       h.dataset.srValue = o.titel;
-      h.setAttribute('aria-label', o.titel);
+      // KEIN aria-label (1.51): Auf einer fokussierbaren Textzeile ist ein
+      // aria-label, das dem sichtbaren Text entspricht, genau das Muster, das
+      // NVDA zweimal liest ("Titel" und "Titel Abschnitt"). Der Name kommt aus
+      // dem sichtbaren Text, so wie bei infoZeile.
+      h.dataset.nurLesen = '1';
       h.__detail = `Schritt ${o.schritt} von ${o.gesamt} der assistierten Charaktererstellung.`;
       wrap.appendChild(h);
 
@@ -132,6 +136,9 @@ export function assistentSeite(o) {
         input.autocomplete = 'off';
         input.value = filterText;
         input.setAttribute('aria-label', `${o.filterLabel || 'Filtern'}, Suchbegriff eingeben, dann Pfeil runter in die Liste`);
+        input.__detail = 'Tippe einen Suchbegriff ein, die Liste darunter zeigt sofort nur noch die Treffer. '
+          + 'Mit Pfeil runter geht es in die Liste, mit Pfeil hoch zurück ins Feld. '
+          + 'Ein leeres Feld zeigt wieder alles.';
         input.addEventListener('input', () => {
           filterText = input.value;
           zeichneInhalt();
@@ -176,7 +183,10 @@ export function listenSchalter({ label, hint, detail, gewaehlt, onSelect }) {
     b.appendChild(h);
   }
   b.setAttribute('aria-label', [gewaehlt ? `${label}, gewählt` : label, hint].filter(Boolean).join('. '));
+  // Ohne eigenes Detail tritt der Hinweis an dessen Stelle (1.51), wie im
+  // Standardmenue und in aktionZeile.
   if (detail !== undefined) b.__detail = detail;
+  else if (hint) b.__detail = hint;
 
   b.addEventListener('click', () => { sounds.playClick(); onSelect(); });
   return b;

@@ -114,8 +114,7 @@ export function zeigeErgebnis(id, kurz, anhang) {
     // Tooltip-Zwischenspeicher verwerfen, damit mitLetztemWurf beim naechsten
     // Fokus/Abruf den frischen Wurf zeigt (sonst bleibt der alte Text stehen —
     // das war der Grund, warum das Zauber-Ergebnis nicht im Tooltip erschien).
-    delete schalter.__detailText;   // Cache der sichtbaren Detailleiste (menu-screen)
-    delete schalter.__detailCache;  // Cache des Vorlese-Tooltips (app.js)
+    delete schalter.__detailCache;  // Zwischenspeicher des Info-Fensters (app.js)
   }
 }
 

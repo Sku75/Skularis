@@ -4,10 +4,13 @@
  * Standard-Muster fürs ganze Programm:
  * - vertikale Liste großer Schalter, ein Fokus, Pfeil-Navigation, Einfachklick wählt
  * - Titel/Untertitel nur visuell (aria-hidden), Ansage macht das Bildschirm-System
- * - Detailbereich unter der Liste: für Sehende sichtbar, für Blinde per aria-hidden
- *   aus der Navigation genommen; aktualisiert sich beim Fokuswechsel
- * - jeder Eintrag trägt seine Vollinfo (item.detail) auf dem Schalter (__detailText);
- *   Shift+Pfeil-runter und Strg+I lesen sie (siehe app.js)
+ * - jeder Eintrag trägt seine Vollinfo (item.detail) auf dem Schalter (__detail);
+ *   sie steht im Info-Fenster rechts und wird mit Shift+Pfeil-runter oder Strg+I
+ *   gelesen (siehe app.js). Eine zweite, eingeblendete Detailleiste UNTER der
+ *   Liste gab es bis 1.50; sie stammte aus der Zeit vor dem dauerhaften Fenster
+ *   (1.41), zeigte denselben Text als Fliesstext und stand bei langen Listen
+ *   hunderte Zeilen unterhalb der gelesenen Zeile. Seit 1.51 ist sie ersatzlos
+ *   weg: EIN Text, EIN Ort.
  * - sichtbarer Zurück-Schalter (oben links per CSS, im Fokus zuletzt), Escape gleich
  * - lange Listen (oder opts.filter) bekommen oben "Filtern": Eingabetaste, Suchbegriff
  *   eintippen, Eingabetaste, danach zeigt die Liste nur die Treffer
@@ -17,24 +20,8 @@ import * as sounds from '../sounds.js';
 import * as sprache from '../sprache.js';
 import * as screen from './screen.js';
 import { textDialog } from './dialog.js';
-import { alsText } from '../core/infotext.js';
 
 const FILTER_AB = 10; // ab so vielen Einträgen automatisch Filter anbieten
-
-function resolveDetail(b) {
-  // Ein Detail kann String oder strukturierte Zeilenliste sein; die sichtbare
-  // Detailleiste zeigt beides als Text.
-  const d = b.__detail;
-  // Als Funktion uebergebene Details werden JEDES MAL neu gebaut (letzter Wurf,
-  // Geldstand, Wunden). Nur feste Texte werden gemerkt.
-  if (typeof d === 'function') {
-    try { return Promise.resolve(d()).then(t => alsText(t)).catch(() => ''); }
-    catch { return Promise.resolve(''); }
-  }
-  if (b.__detailText !== undefined) return Promise.resolve(b.__detailText);
-  b.__detailText = alsText(d);
-  return Promise.resolve(b.__detailText);
-}
 
 export function menuScreen(opts) {
   const alleItems = opts.items || [];
@@ -227,17 +214,6 @@ export function menuScreen(opts) {
       }
 
       wrap.appendChild(list);
-
-      const detail = document.createElement('div');
-      detail.className = 'ed-detail';
-      detail.setAttribute('aria-hidden', 'true');
-      wrap.appendChild(detail);
-
-      list.addEventListener('focusin', (e) => {
-        const b = e.target.closest('.db-menu__item');
-        if (!b) { detail.textContent = ''; return; }
-        resolveDetail(b).then((t) => { if (document.activeElement === b) detail.textContent = t; });
-      });
 
       // Strg und Eingabetaste: Sonderaktion eines Eintrags (z. B. Vorhoeren im
       // Audio-Bereich). Nur wenn der Eintrag ein onCtrlEnter anbietet.

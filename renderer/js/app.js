@@ -416,9 +416,15 @@ function registriereTischKuerzel() {
 /** Titel eines fokussierten Eintrags für die Fensterüberschrift. */
 function eintragTitel(el) {
   if (!el) return 'Eintrag';
-  return (el.querySelector && el.querySelector('.db-menu__label')?.textContent)
-    || el.getAttribute('aria-label')
-    || (el.textContent || '').trim().split('\n')[0]
+  const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  // Zusammengesetzte Zeilen (Wertzeile mit Plus- und Minus-Knopf) tragen ihren
+  // sauberen Vorlesetext in data-sr-label. Ohne ihn stand im Fenstertitel der
+  // reine Textinhalt samt der beiden Knopf-Zeichen, also "−Mut: 12+" (1.51).
+  const zeile = (el.closest && el.closest('.db-row')) || el;
+  return norm(zeile.getAttribute && zeile.getAttribute('data-sr-label'))
+    || norm(el.querySelector && el.querySelector('.db-menu__label')?.textContent)
+    || norm(el.getAttribute && el.getAttribute('aria-label'))
+    || norm((el.textContent || '').split('\n')[0])
     || 'Eintrag';
 }
 
@@ -466,6 +472,12 @@ async function begleiterNachziehen() {
   const el = document.activeElement;
   if (!el || (el.closest && el.closest('.ii-overlay'))) return;
   const detail = await detailBaustein(el);
+  // Verzoegert geladene Infos (die Pakete der gefuehrten Erstellung lesen erst
+  // ihre Datei) kommen spaeter zurueck. Ist der Fokus inzwischen weitergewandert,
+  // gehoert dieser Text nicht mehr ins Fenster: sonst stand dort der Text der
+  // VORIGEN Zeile und blieb stehen, weil fuer die neue Zeile kein Fokuswechsel
+  // mehr folgt (1.51). Die sichtbare Leiste hatte diese Pruefung immer.
+  if (document.activeElement !== el) return;
   const titel = eintragTitel(el);
   infofenster.oeffneBegleiter(titel, hatInhalt(detail) ? detail : null);
 }
@@ -489,6 +501,16 @@ function registriereInfoFenster() {
   // Durchblaettern nicht bei jedem Schritt neu aufbaut.
   let _nachziehTimer = null;
   document.addEventListener('focusin', () => {
+    if (!_begleiterAn) return;
+    clearTimeout(_nachziehTimer);
+    _nachziehTimer = setTimeout(() => begleiterNachziehen(), 120);
+  });
+
+  // Wertzeilen (Plus und Minus) aendern ihren Inhalt OHNE Fokuswechsel und melden
+  // das mit 'detail-refresh'. Bis 1.50 hoerte nur die untere Detailleiste darauf;
+  // seit sie weg ist, zieht das Fenster hier selbst nach (1.51) — sonst stuende
+  // darin weiter der Text zum alten Wert.
+  document.addEventListener('detail-refresh', () => {
     if (!_begleiterAn) return;
     clearTimeout(_nachziehTimer);
     _nachziehTimer = setTimeout(() => begleiterNachziehen(), 120);
@@ -624,7 +646,28 @@ function schriftReset() {
 
 // --- Kopfzeile (Barrierefreiheits-Box) ---
 
+/**
+ * Die Hoehe der Titelleiste als CSS-Marke fuehren (1.51). Das Info-Fenster
+ * rechts beginnt damit genau UNTER der Leiste, statt ihre rechte Haelfte
+ * (Lautstaerke, Sprache an, A plus und minus) zu ueberdecken. Die Leiste waechst
+ * mit der Schriftgroesse, deshalb wird die Hoehe beobachtet und nicht geraten.
+ */
+function fuehreKopfHoehe() {
+  const kopf = document.querySelector('.db-header');
+  if (!kopf) return;
+  const setze = () => {
+    const h = Math.round(kopf.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--db-kopf-hoehe', `${h}px`);
+  };
+  setze();
+  if (typeof ResizeObserver === 'function') {
+    try { new ResizeObserver(setze).observe(kopf); } catch { /* ohne Beobachter weiter */ }
+  }
+  window.addEventListener('resize', setze);
+}
+
 function initKopfzeile() {
+  fuehreKopfHoehe();
   const volumeSlider = document.getElementById('volume-slider');
   const volumeDisplay = document.getElementById('volume-display');
   const btnSprache = document.getElementById('btn-sprache-toggle');

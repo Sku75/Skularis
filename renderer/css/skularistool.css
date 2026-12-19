@@ -219,17 +219,9 @@
 }
 
 /* Detailbereich (für Sehende sichtbar, für Blinde aria-hidden) */
-.ed-detail {
-  margin-top: 1rem;
-  padding: 0.85rem 1rem;
-  border: var(--db-rahmen) solid currentColor;
-  border-radius: 8px;
-  opacity: 0.9;
-  font-size: calc(1.05rem + var(--db-font-offset, 0px));
-  line-height: 1.4;
-  white-space: pre-wrap;
-}
-.ed-detail:empty { display: none; }
+/* Die eingeblendete Detailleiste unter dem Inhalt ist seit 1.51 ersatzlos
+   entfallen. Derselbe Text steht rechts im Info-Fenster — EIN Text, EIN Ort.
+   Siehe editor/widgets.js, verbindeDetail. */
 
 /* --- Assistierte Charaktererstellung --- */
 

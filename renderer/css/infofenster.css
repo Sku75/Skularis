@@ -4,13 +4,17 @@
 
 .ii-overlay {
   position: fixed;
-  top: 0;
+  /* Beginnt UNTER der Titelleiste (1.51). Vorher lag das Fenster darüber und
+     verdeckte deren rechte Hälfte mit Lautstärke, Sprache an und A plus/minus.
+     Die Höhe der Leiste meldet app.js als --db-kopf-hoehe, sie wächst mit der
+     Schriftgröße mit. */
+  top: var(--db-kopf-hoehe, 56px);
   right: 0;
   width: 40vw;   /* zwei Fünftel; die drei Fünftel links gehören dem Menü */
-  height: 100vh;
+  height: calc(100vh - var(--db-kopf-hoehe, 56px));
   z-index: 900;
   display: none;
-  padding: 2vh 2vw;
+  padding: 0.6rem 2vw 2vh;
   box-sizing: border-box;
   pointer-events: none;               /* Standard: nicht bedienbar (Tooltip) */
 }
@@ -31,7 +35,7 @@
 .ii-fenster {
   display: flex;
   flex-direction: column;
-  max-height: 96vh;
+  max-height: calc(100vh - var(--db-kopf-hoehe, 56px) - 2.6vh - 0.6rem);
   background: var(--db-bg-elevated, #111);
   color: var(--db-text-primary, #e8f0ff);
   border: 3px solid var(--db-border-strong, #444);
@@ -133,10 +137,10 @@
    unteren Bildschirmrand, und nichts wird überdeckt. Die Marke setzt die
    Würfelanzeige selbst, sie gilt also nur an den Tischen. */
 .wurf-platz .ii-overlay {
-  padding-top: calc(2vh + var(--db-wurf-hoehe) + 0.6rem);
+  padding-top: calc(0.6rem + var(--db-wurf-hoehe) + 0.6rem);
 }
 .wurf-platz .ii-fenster {
-  max-height: calc(100vh - 4vh - var(--db-wurf-hoehe) - 0.6rem);
+  max-height: calc(100vh - var(--db-kopf-hoehe, 56px) - 2.6vh - var(--db-wurf-hoehe) - 1.2rem);
 }
 
 /* Weniger Bewegung, wenn das System es wünscht. */

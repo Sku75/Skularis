@@ -16,6 +16,7 @@ import * as screen from '../ui/screen.js';
 import * as sprache from '../sprache.js';
 import * as sounds from '../sounds.js';
 import { assistentSeite, textFeld } from './assistent-seite.js';
+import { infoZeile } from './widgets.js';
 import { aussehenInhalt } from './aussehen.js';
 import { hintergrundInhalt } from './hintergrund.js';
 import { wuerfleName, SPEZIES, KULTUREN } from '../daten/namen-daten.js';
@@ -160,19 +161,11 @@ function abschlussSeite() {
     inhalt: (box) => {
       const char = editor.getChar();
       const frei = editor.aktualisiere();
-      const zeile = (text) => {
-        const d = document.createElement('div');
-        d.className = 'db-row ed-info';
-        d.tabIndex = 0;
-        d.textContent = text;
-        d.setAttribute('data-sr-label', text);
-        d.dataset.srValue = text;
-        d.setAttribute('aria-label', text);
-        box.appendChild(d);
-      };
-      zeile(`Name: ${char.name || 'ohne Namen'}`);
-      zeile(`Aus der Vorlage ${vorlagenName}`);
-      zeile(`Erfahrungspunkte: ${char.erfahrung.gesamt} gesamt, ${char.erfahrung.ausgegeben} ausgegeben, ${frei} frei`);
+      // Der Standardbaustein statt eines Nachbaus (1.51), siehe assistent.js.
+      const zeile = (text, detail) => box.appendChild(infoZeile(text, detail));
+      zeile(`Name: ${char.name || 'ohne Namen'}`, 'Der Name, unter dem der Held gespeichert wird. Im Editor lässt er sich jederzeit ändern.');
+      zeile(`Aus der Vorlage ${vorlagenName}`, 'Die Vorlage hat Attribute, Fertigkeiten, Vorteile und Talente vorbelegt. Alles davon kannst du im Editor noch ändern.');
+      zeile(`Erfahrungspunkte: ${char.erfahrung.gesamt} gesamt, ${char.erfahrung.ausgegeben} ausgegeben, ${frei} frei`, 'Die freien Punkte verteilst du im Editor weiter, zum Beispiel auf Fertigkeiten und Talente.');
     },
   });
 }
