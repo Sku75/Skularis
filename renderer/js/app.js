@@ -72,6 +72,8 @@ async function init() {
   registriereShortcuts();
   initKopfzeile();
   registriereEscape();
+  registriereFokusWaechter();
+  registriereTabKopfzeile();
   registriereAudioTaste();
   registriereAnwendungsLautstaerke();
   registriereQuit();
@@ -82,7 +84,81 @@ async function init() {
 
   // Hauptmenü zeigen
   screen.reset(startScreen.build());
+  sichereStartfokus();
   sprache.sageStatus('Pfeiltasten hoch und runter zum Wählen, Eingabetaste öffnet, Escape zurück. Sound, Schrift und Tasten stellst du unter Optionen ein.');
+}
+
+// --- Fokus beim Start und nach jedem Fenster-Wechsel ---
+//
+// Windows aktiviert das Fenster, bevor der erste Bildschirm steht. In dieser
+// Lücke hängt der Fokus am Dokument selbst: NVDA liest dann von ganz oben
+// (Kopfzeile), und die Pfeiltasten bewegen nur noch den Lesecursor des
+// Screenreaders, statt im Menü zu wandern. Darum wird der Fokus nach dem Aufbau
+// mehrfach nachgesetzt und auch jedes Mal geprüft, wenn das Fenster aus dem
+// Hintergrund zurückkommt. Nachgesetzt wird nur, wenn er wirklich draußen steht.
+
+/** Fokus zurück in den Bildschirm holen, falls er dort gerade nicht steht. */
+function fokusNachsetzen(ton = false) {
+  if (document.querySelector('dialog[open]')) return;
+  if (navigation.imPanel()) return;
+  navigation.zurueckInsPanel(ton);
+}
+
+/** Startfokus in mehreren Anläufen sichern (Fenster kommt oft später nach vorn). */
+function sichereStartfokus() {
+  for (const ms of [200, 700, 1500]) setTimeout(() => fokusNachsetzen(false), ms);
+}
+
+function registriereFokusWaechter() {
+  window.addEventListener('focus', () => setTimeout(() => {
+    // Draußen? Zurückholen. Drinnen? Den Punkt einmal neu setzen, damit der
+    // Screenreader beim Zurückkommen sagt, wo man steht — sonst liest er das
+    // Fenster von oben vor. Echte Texteingaben bleiben unberührt, damit die
+    // Schreibmarke nicht springt.
+    if (!navigation.imPanel()) { fokusNachsetzen(false); return; }
+    const el = document.activeElement;
+    if (!el || istTextfeld(el)) return;
+    if (document.querySelector('dialog[open]')) return;
+    el.blur();
+    el.focus();
+  }, 60));
+}
+
+// --- Tabulator im Hauptmenü: zwischen Menü und Kopfzeile wechseln ---
+//
+// Die Schalter der Kopfzeile sind für die Tastatur ausgeklammert (tabindex -1),
+// damit der Tabulator die Pfeil-Menü-Welt in den Tischen nicht unterbricht. Im
+// Hauptmenü ist dafür Platz: Dort führt der Tabulator in die Kopfzeile, geht
+// Schalter für Schalter weiter und kehrt hinter dem letzten wieder ins Menü
+// zurück. Umschalt und Tabulator laufen rückwärts. Pfeil hoch oder runter holt
+// von jedem Punkt der Kopfzeile sofort zurück (siehe navigation.zurueckInsPanel).
+const KOPF_PUNKTE = ['#btn-hauptmenue', '#btn-modulmenue', '#btn-zurueck', '#btn-info',
+  '#volume-slider', '#btn-sprache-toggle', '#btn-font-plus', '#btn-font-minus'];
+
+function kopfzeilenPunkte() {
+  return KOPF_PUNKTE.map(s => document.querySelector(s)).filter(Boolean);
+}
+
+function registriereTabKopfzeile() {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (screen.tiefe() > 1) return;          // nur im Hauptmenü
+    const punkte = kopfzeilenPunkte();
+    if (!punkte.length) return;
+    e.preventDefault();
+    const rueckwaerts = e.shiftKey;
+    const idx = punkte.indexOf(document.activeElement);
+    sounds.playNavigation();
+    if (idx < 0) {
+      // Aus dem Menü in die Kopfzeile: vorwärts der erste, rückwärts der letzte Schalter.
+      (rueckwaerts ? punkte[punkte.length - 1] : punkte[0]).focus();
+      return;
+    }
+    const naechster = punkte[idx + (rueckwaerts ? -1 : 1)];
+    if (naechster) naechster.focus();
+    else navigation.zurueckInsPanel(false);
+  });
 }
 
 // --- Escape = zurück ---
@@ -112,6 +188,14 @@ function registriereEscape() {
     // Kam das Escape aus einem Dialog (der sich soeben selbst geschlossen hat),
     // NICHT zusätzlich den darunterliegenden Bildschirm verlassen.
     if (e.target && e.target.closest && e.target.closest('dialog')) return;
+    // Steht der Fokus außerhalb des Bildschirms (Kopfzeile oder Dokument), holt
+    // Escape ihn zuerst dorthin zurück, ohne eine Ebene zu verlassen. Damit ist
+    // Escape der verlässliche Weg zurück ins Menü, auch wenn der Screenreader
+    // gerade oben in der Kopfzeile gelandet ist.
+    if (!navigation.imPanel()) {
+      e.preventDefault();
+      if (navigation.zurueckInsPanel(true)) return;
+    }
     // Kein Reconnect-Sonderfall mehr: seit 1.20 sind alle Verbindungen an ihren
     // Tisch gebunden — das Verlassen des Tisches stoppt auch jedes Wiederverbinden.
     e.preventDefault();

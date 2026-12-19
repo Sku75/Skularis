@@ -74,17 +74,23 @@ export function setAktivesPanel(panel) {
   _letzterImPanel = null;
 }
 
+/** Steht der Tastatur-Fokus gerade im aktiven Bildschirm? */
+export function imPanel() {
+  return !!(_aktivesPanel && _aktivesPanel.contains(document.activeElement));
+}
+
 /**
  * Fokus aus der Kopfzeile (oder aus dem Nichts) zurück in den Bildschirm holen.
+ * @param {boolean} [ton] Navigationston spielen (beim stillen Nachsetzen aus)
  * @returns {boolean} ob ein Ziel gefunden wurde
  */
-export function zurueckInsPanel() {
+export function zurueckInsPanel(ton = true) {
   if (!_aktivesPanel) return false;
   let el = (_letzterImPanel && _aktivesPanel.contains(_letzterImPanel)) ? _letzterImPanel : null;
   if (!el) el = _aktivesPanel.querySelector(FOCUSABLE);
   if (!el) return false;
   _fokussiere(el);
-  sounds.playNavigation();
+  if (ton) sounds.playNavigation();
   return true;
 }
 
