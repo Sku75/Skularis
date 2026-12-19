@@ -244,7 +244,7 @@ function oeffneHub() {
     { label: 'Gruppenprobe', hint: 'die ganze Gruppe gegen eine Schwierigkeit', factory: () => gruppenprobeScreen() },
     { label: 'Kampfspieltisch', hint: 'aktiver Kampfspieltisch, bestücken, Sets', factory: () => szenenBereichScreen() },
     { label: 'Charaktere', hint: 'Charakteransicht (Status, Werte, verdeckt würfeln) und Charakterbögen', factory: () => charaktereScreen() },
-    { label: 'Post, Notizen und Ablageregal', hint: 'Meisterpost senden und empfangen, Ablage und Notizen', factory: () => postkastenScreen() },
+    { label: 'Notizen und Ablageregal', hint: 'Notizen je Charakter und das Ablageregal; die Post ruht', factory: () => postkastenScreen() },
     { label: 'Freundliche NPC', hint: 'Meister-NPC verwalten', factory: () => gegnerkarteiScreen('freund') },
     { label: 'Meistertexte 1', hint: 'Abenteuertexte, geheime Notizen, Vorlesetexte, Zufallstabellen, Namen (erste Arbeitsflaeche)', factory: () => meisterNotizenScreen(1) },
     { label: 'Meistertexte 2', hint: 'dasselbe unabhaengig, mit eigenem Text-Ordner (zweite Arbeitsflaeche)', factory: () => meisterNotizenScreen(2) },

@@ -1,4 +1,15 @@
 /**
+ * STILLGELEGT seit 1.52: Diese Datei wird von nichts mehr importiert.
+ *
+ * Der Datenkanal lief dauerhaft neben dem Ton, hielt einen Herzschlag offen,
+ * uebertrug Spielerliste und Wuerfelprotokoll und meldete im Spiel immer wieder
+ * Verbindungsabbrueche, obwohl der Ton einwandfrei lief. Beim Wiederverbinden
+ * schickte er zudem sein ganzes Wurf-Protokoll auf einmal nach, genau waehrend
+ * der Ton neu aushandelte. Skularis uebertraegt jetzt nur noch Ton.
+ *
+ * Die Datei bleibt unveraendert liegen, damit die Post bei Bedarf
+ * zurueckgeholt werden kann. Sie laeuft nicht und kostet nichts.
+ *
  * Skularis — Meisterpost (Textnachrichten über PeerJS-Datenkanal).
  *
  * Getrennt vom Audio-Radio (eigener Peer-Namensraum "skularis-post-<code>"), damit

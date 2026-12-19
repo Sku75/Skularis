@@ -209,9 +209,9 @@ async function oeffneAbenteuer(eintrag) {
 
     setAbenteuer(a);
     sounds.play('oeffnen', 0.7);     // 30 Prozent leiser beim Oeffnen eines Abenteuers
-    // Verbindung (Radio UND Post) unter EINEM Code: erst Code und Name fragen, dann den
-    // Tisch öffnen, und ERST danach verbinden — so springt der Reconnect nicht schon
-    // während des Bildschirmwechsels an.
+    // Tonverbindung: erst den Schlüssel fragen, dann den Tisch öffnen, und ERST
+    // danach verbinden — so springt der Reconnect nicht schon während des
+    // Bildschirmwechsels an.
     const verb = await frageVerbindung(a);
     oeffneHub();
     if (verb) {
@@ -224,13 +224,13 @@ async function oeffneAbenteuer(eintrag) {
 }
 
 /**
- * Vor dem Öffnen nur den Code (Radio und Post) erfragen. Der Name für die Post kommt
- * automatisch vom Charakterbogen — so heißt der Spieler im Postsystem immer gleich,
- * und ein zurückkehrender Charakter ersetzt sauber seine alte Verbindung. Leer lassen
- * heißt "offline spielen"; nachholen geht über F12.
+ * Vor dem Öffnen den Schlüssel für den Ton erfragen. Übertragen wird seit 1.52
+ * ausschließlich der Ton des Meisters. Der Name dient nur noch der eigenen
+ * Anzeige und kommt vom Charakterbogen. Leer lassen heißt "offline spielen";
+ * nachholen geht über F12.
  */
 async function frageVerbindung(a) {
-  const code = await textDialog({ titel: 'Mit dem Meister verbinden', label: 'Code vom Meister (Radio und Post). Leer lassen, wenn du offline spielst.' });
+  const code = await textDialog({ titel: 'Mit dem Meister verbinden', label: 'Schlüssel vom Meister, um seinen Ton zu hören. Leer lassen, wenn du offline spielst.' });
   if (code === null || !code.trim()) return null;
   const name = (((a && a.charakter && a.charakter.name) || 'Spieler')).trim() || 'Spieler';
   return { code: code.trim(), name };

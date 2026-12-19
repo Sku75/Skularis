@@ -17,7 +17,8 @@ import { knopfDialog, erschwernisDialog } from '../ui/dialog.js';
 import { protokolliere } from '../core/abenteuer.js';
 import { malusAusRessourcen, ergebnisRechnung, malusHerkunft } from '../core/malus.js';
 import { getAbenteuer, speichere } from './state.js';
-import * as post from '../net/post.js';
+import * as modul from '../core/modul.js';
+import * as wurflog from '../core/wurflog.js';
 import { wurfKennung, kennungsTon, mitKennung } from '../core/triumph.js';
 import { zeigeProbenwurf, zeigeSchadenswurf, mitProbeWort } from '../ui/wurf-anzeige.js';
 
@@ -49,17 +50,17 @@ function einschraenkungsWerte() {
 }
 
 /**
- * Einen Wurf ins verlustfreie Würfelprotokoll legen: Als Spieler wird er (mit
- * Sequenznummer) an den Meister gesendet und beim Reconnect erneut abgeglichen;
- * als Meister landet er unter "Meister" (verdeckte Würfe). Solo (ohne Sitzung)
- * passiert nichts.
+ * Einen Wurf ins Würfelprotokoll des Meisters legen. Seit 1.52 bleibt er im
+ * Programm: Es wird NICHTS mehr übertragen. Früher schickte der Spieler jeden
+ * Wurf über den Datenkanal zum Meister und nach jedem Wiederverbinden sein
+ * ganzes Protokoll hinterher — ein Schwall genau dann, wenn der Ton neu
+ * aushandelte. Am Spielertisch wird daher gar nicht mehr protokolliert, am
+ * Meistertisch landet der eigene (auch verdeckte) Wurf in wurflog.
  */
 function protokolliereWurf(was, ergebnis, detail) {
   try {
-    const r = (post.rolle && post.rolle()) || null;
-    const rec = { was: String(was || ''), ergebnis: String(ergebnis || ''), detail: String(detail || '') };
-    if (r === 'meister') post.meisterEigenerWurf(rec);
-    else if (r === 'spieler') post.spielerWurf(rec);
+    if (modul.aktivesModul() !== 'meister') return;
+    wurflog.meisterWurf({ was: String(was || ''), ergebnis: String(ergebnis || ''), detail: String(detail || '') });
   } catch { /* egal */ }
 }
 

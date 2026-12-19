@@ -19,7 +19,6 @@ import { abschnittTitel, aktionZeile, infoZeile, wertZeile, verbindeDetail } fro
 import * as player from './audio-player.js';
 import * as radio from '../net/radio.js';
 import * as sitzung from '../net/sitzung.js';
-import * as postkasten from './postkasten.js';
 import * as kurztasten from './kurztasten.js';
 import * as einstellungen from '../daten/einstellungen.js';
 import { getMeister, speichere as speichereMeister } from './state.js';
@@ -879,7 +878,7 @@ function verbindungScreen() {
       const schluesselText = _schluessel ? `Schlüssel: ${_schluessel}` : 'Noch kein Schlüssel';
       wrap.appendChild(infoZeile(schluesselText, schluesselDetail(_schluessel)));
       wrap.appendChild(aktionZeile('Schlüssel erzeugen', () => {
-        _schluessel = sitzung.neuerMeisterCode(); // EIN Code für Anzeige, Radio UND Post
+        _schluessel = sitzung.neuerMeisterCode(); // EIN Code für Anzeige und Tonübertragung
         merke('radio_letzter_schluessel', _schluessel);
         screen.refresh();
         sprache.sage(`Neuer Schlüssel erzeugt: ${_schluessel}. Zum Nachlesen steht er im Tooltip der Schlüssel-Zeile, drei Zeichen je Zeile.`);
@@ -1130,8 +1129,7 @@ async function oeffnePlaylistDialog(pl, plIndex, sIndex) {
 }
 
 async function sendenStarten() {
-  // Ein gemeinsamer Sitzungscode fuer Radio UND Post. Das Starten des Radios bringt
-  // auch die Post hoch (wer im Radio ist, hat auch Post), falls sie noch nicht laeuft.
+  // Der Sitzungscode gilt seit 1.52 nur noch dem Ton; einen zweiten Kanal gibt es nicht mehr.
   _schluessel = sitzung.meisterCode();
   merke('radio_letzter_schluessel', _schluessel);
   // Übertragungseinstellungen aus den Optionen: Bitrate-Deckel + Mono/Stereo.
@@ -1173,12 +1171,12 @@ async function sendenStarten() {
       }
       setzeStatus('Radio-Fehler.'); sprache.sage(t);
     },
-  }, { maxBitrate: bitrate }, postkasten.postCallbacks());
+  }, { maxBitrate: bitrate });
   screen.refresh();
 }
 
 function sendenBeenden() {
-  sitzung.stoppeMeisterRadio(); // nur das Radio; die Post bleibt bestehen
+  sitzung.stoppeMeisterRadio();
   setzeStatus('Radio aus.');
   screen.refresh();
   sprache.sage('Senden beendet.');
@@ -1195,8 +1193,12 @@ let _erneuernPlan = null; // verbleibende Wartezeiten fuer "Schluessel noch bele
 export async function sendenErneuern() {
   if (Date.now() - _erneuernSperre < 2000) { sounds.playGrenze(); return; }
   _erneuernSperre = Date.now();
+  // Sendet gerade nichts, faengt Strg R einfach an zu senden (1.52). Vorher
+  // meldete es nur "wird gerade nicht gesendet" und man musste ins Menue.
   if (!(radio.istAktiv() && radio.rolle() === 'sender')) {
-    sprache.sage('Es wird gerade nicht gesendet. Senden startest du unter Audio, Verbindung.');
+    if (!_config) { try { await ladeGrunddaten(); } catch { /* egal */ } }
+    sprache.sage('Senden wird gestartet.');
+    sendenStarten();
     return;
   }
   const code = _schluessel || sitzung.meisterCode();
@@ -1209,8 +1211,8 @@ export async function sendenErneuern() {
 
 // --- Reconnect (Strg R am Abenteuertisch, seit 1.20) ----------------------
 //
-// Trennt die laufende Verbindung (Radio und Post) kurz und baut sie mit dem
-// gemerkten Code und Namen neu auf. 2-Sekunden-Sperre gegen Spam.
+// Trennt die laufende Tonverbindung kurz und baut sie mit dem gemerkten
+// Schluessel neu auf. 2-Sekunden-Sperre gegen Spam.
 let _reconnectSperre = 0;
 
 export async function radioErneuern() {
@@ -1302,7 +1304,7 @@ function spielerScreen() {
 
       wrap.appendChild(aktionZeile('Verbindung trennen', () => {
         sitzung.trenne(); _verbunden = false; screen.refresh(); sprache.sage('Verbindung getrennt.');
-      }, 'beendet Radio und Post zum Tisch'));
+      }, 'beendet den Ton des Tisches'));
 
       verbindeDetail(wrap);
       return wrap;
@@ -1326,9 +1328,9 @@ async function starteVerbinden(rohKey) {
     onGetrennt: () => { _verbunden = false; try { screen.refresh(); } catch { /* egal */ } },
     onFehler: (t) => { _verbunden = false; try { screen.refresh(); } catch { /* egal */ } sprache.sage(t); },
   };
-  // Zuhoeren gibt es seit 1.20 NUR mit geladenem Abenteuer (Radio und Post unter
-  // einem Code, gebunden an den Abenteuertisch). Das fruehere Nur-Radio ohne
-  // Abenteuer (globales F12) ist entfernt.
+  // Zuhoeren gibt es seit 1.20 NUR mit geladenem Abenteuer (gebunden an den
+  // Abenteuertisch). Das fruehere Nur-Radio ohne Abenteuer (globales F12) ist
+  // entfernt.
   try {
     const st = await import('../abenteuer/state.js');
     if (st.getAbenteuer && st.getAbenteuer()) {

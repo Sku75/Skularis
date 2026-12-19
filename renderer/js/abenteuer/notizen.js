@@ -99,11 +99,11 @@ export function notizenScreen() {
       const a = getAbenteuer();
       const items = [];
 
-      // Ganz oben: Meisterpost (über dem Tagebuch).
-      const postZahl = (a.posteingang || []).length;
+      // Ganz oben: die Verbindung zum Tisch. Die Post selbst ruht seit 1.52,
+      // der Punkt bleibt als Platzhalter an seiner gewohnten Stelle stehen.
       items.push({
-        label: postZahl ? `Meisterpost, ${postZahl} im Posteingang` : 'Meisterpost',
-        hint: 'Post versenden und Posteingang',
+        label: 'Post, ruht',
+        hint: 'der Tisch überträgt nur noch Ton; hier verbindest und trennst du',
         onSelect: () => screen.push(meisterpostScreen()),
       });
 

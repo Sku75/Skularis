@@ -257,7 +257,7 @@ async function beendenAblauf() {
 
 function beenden() {
   // Derselbe Aufraeumweg wie beim Tischverlassen: alle registrierten Dienste
-  // (Radio, Post, Timer, Audio) sauber stoppen, dann schliessen.
+  // (Radio, Timer, Audio) sauber stoppen, dann schliessen.
   try { modul.verlasseModul(); } catch { /* egal */ }
   sounds.playSchliessen();
   sprache.sage('Skularis wird beendet.');
@@ -383,34 +383,24 @@ function registriereTischKuerzel() {
     return m.attributsprobenScreen();
   }), 'Attributsproben', 'ab_attribute', { modul: 'abenteuer' });
 
-  // Strg R am Abenteuertisch: Radio- und Post-Verbindung kurz trennen und mit
-  // dem gemerkten Code neu aufbauen (2-Sekunden-Sperre im Audio-Modul).
+  // Strg R am Abenteuertisch: die Tonverbindung kurz trennen und mit dem
+  // gemerkten Schluessel neu aufbauen (2-Sekunden-Sperre im Audio-Modul).
   shortcuts.registriere('Ctrl+R', async () => {
     if (document.querySelector('dialog[open]')) return;
     try { const m = await import('./meister/audio-bereich.js'); m.radioErneuern(); }
     catch (e) { console.error('Reconnect:', e); }
   }, 'Reconnect (Verbindung erneuern)', 'ab_reconnect', { modul: 'abenteuer' });
 
-  // Strg B am Abenteuertisch: Post aktiv abrufen.
-  shortcuts.registriere('Ctrl+B', async () => {
-    if (document.querySelector('dialog[open]')) return;
-    try { const m = await import('./abenteuer/meisterpost.js'); m.postAbrufen(); }
-    catch (e) { console.error('Post-Abruf:', e); }
-  }, 'Post abrufen', 'ab_postabruf', { modul: 'abenteuer' });
+  // Strg B ist seit 1.52 frei: die Post ruht, es gibt nichts mehr abzurufen.
 
-  // Strg R am Meistertisch: Senden erneuern (gleicher Schluessel, Hoerer
-  // verbinden sich neu). Strg B: Meisterpost abrufen.
+  // Strg R am Meistertisch: Senden starten oder erneuern (gleicher Schluessel,
+  // die Hoerer verbinden sich neu).
   shortcuts.registriere('Ctrl+R', async () => {
     if (document.querySelector('dialog[open]')) return;
     try { const m = await import('./meister/audio-bereich.js'); m.sendenErneuern(); }
     catch (e) { console.error('Senden erneuern:', e); }
-  }, 'Senden erneuern', 'me_senden_erneuern', { modul: 'meister' });
+  }, 'Senden starten oder erneuern', 'me_senden_erneuern', { modul: 'meister' });
 
-  shortcuts.registriere('Ctrl+B', async () => {
-    if (document.querySelector('dialog[open]')) return;
-    try { const m = await import('./meister/postkasten.js'); m.postAbrufen(); }
-    catch (e) { console.error('Post-Abruf:', e); }
-  }, 'Post abrufen', 'me_postabruf', { modul: 'meister' });
 }
 
 /** Titel eines fokussierten Eintrags für die Fensterüberschrift. */

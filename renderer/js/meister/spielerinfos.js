@@ -22,7 +22,7 @@ import { parse, serialisiere } from '../core/sephrasto-xml.js';
 import { holeBogenPerCode, uebernahmeScreen, gesamtEP } from '../core/bogen-uebernahme.js';
 import { getMeister, speichere } from './state.js';
 import { vitalitaet } from '../core/meister-abenteuer.js';
-import * as post from '../net/post.js';
+import * as wurflog from '../core/wurflog.js';
 
 const ipc = window.skularis?.ipc;
 
@@ -123,8 +123,10 @@ function charLiveScreen(c) {
   const self = {
     title: '',
     build() {
-      const online = post.verbundeneSpieler().includes(c.name);
-      this.title = online ? `${c.name} — verbunden` : c.name;
+      // Seit 1.52 weiss der Meister nicht mehr, WER verbunden ist: uebertragen
+      // wird nur noch Ton, und das Radio zaehlt bloss die Hoerer. Die Zahl steht
+      // im Audio-Bereich in der Statuszeile.
+      this.title = c.name;
       setzeAnsicht(c);
 
       const wrap = document.createElement('div');
@@ -156,7 +158,7 @@ function charLiveScreen(c) {
     // angesagt ("Name, Wunden von 2 auf 0"). Zum Auffrischen gibt es oben den Punkt
     // "Aktualisieren".
     onShow() {
-      sprache.sage(post.verbundeneSpieler().includes(c.name) ? `${c.name}, verbunden.` : `${c.name}.`);
+      sprache.sage(`${c.name}.`);
     },
   };
   return self;
@@ -168,12 +170,12 @@ export function charAnsichtInitiativeScreen() {
     build() {
       const a = getMeister();
       const gruppe = a.charaktere || [];
-      const verbunden = new Set(post.verbundeneSpieler());
       this.title = `Charakteransicht, ${gruppe.length}`;
-      const items = gruppe.map(c => {
-        const zus = verbunden.has(c.name) ? ' (verbunden)' : '';
-        return { label: `${c.name}, ${gesamtEP(c.bogen)} EP${zus}`, hint: 'Initiative-Phase dieses Charakters, verdeckt würfeln', onSelect: () => screen.push(charLiveScreen(c)) };
-      });
+      const items = gruppe.map(c => ({
+        label: `${c.name}, ${gesamtEP(c.bogen)} EP`,
+        hint: 'Initiative-Phase dieses Charakters, verdeckt würfeln',
+        onSelect: () => screen.push(charLiveScreen(c)),
+      }));
       return menuScreen({
         title: this.title,
         subtitle: 'Enter öffnet Werte und Initiative-Phase des Charakters. Escape zurück.',
@@ -189,13 +191,13 @@ export function charAnsichtInitiativeScreen() {
 
 function wurfZeit(w) { try { return (w && w.zeit) ? new Date(w.zeit).toLocaleTimeString('de-DE') : ''; } catch { return ''; } }
 
-/** Alle Würfe eines Namens, neueste oben. */
-function wurfListeScreen(name) {
+/** Alle eigenen Würfe, neueste oben. */
+function wurfListeScreen() {
   return {
-    title: '',
+    title: 'Meisterwürfe',
     build() {
-      const liste = post.getWuerfe(name);
-      this.title = name === 'Meister' ? 'Meisterwürfe' : `Würfe: ${name}`;
+      const liste = wurflog.meisterWuerfe();
+      this.title = 'Meisterwürfe';
       const items = liste.map(w => ({
         label: `${w.was}: ${w.ergebnis}`,
         hint: wurfZeit(w),
@@ -208,24 +210,34 @@ function wurfListeScreen(name) {
   };
 }
 
-/** Würfelprotokoll: Meisterwürfe und je Held; Tooltip zeigt den letzten Wurf. */
+/**
+ * Würfelprotokoll: deine EIGENEN Würfe, auch die verdeckten aus der
+ * Charakteransicht. Die Würfe der Spieler stehen seit 1.52 nicht mehr darin —
+ * sie kamen über einen zweiten Kanal neben dem Ton, der das Spiel mit
+ * Verbindungsmeldungen störte und beim Wiederverbinden sein ganzes Protokoll
+ * auf einmal nachschickte. Übertragen wird jetzt nur noch Ton.
+ */
 export function wurfProtokollScreen() {
   return {
     title: 'Würfelprotokoll',
     build() {
-      const a = getMeister();
-      const namen = ['Meister', ...((a && a.charaktere) || []).map(c => c.name)];
-      const items = namen.map(n => {
-        const lw = post.letzterWurf(n);
-        const anzahl = post.getWuerfe(n).length;
-        return {
-          label: n === 'Meister' ? `Meisterwürfe (${anzahl})` : `${n} (${anzahl})`,
+      const lw = wurflog.letzterMeisterWurf();
+      const anzahl = wurflog.meisterWuerfe().length;
+      const items = [
+        {
+          label: `Meisterwürfe (${anzahl})`,
           hint: lw ? `letzter: ${lw.was}: ${lw.ergebnis}` : 'noch keine Würfe',
           detail: lw ? (lw.detail || `${lw.was}. ${lw.ergebnis}.`) : 'Noch keine Würfe.',
-          onSelect: () => screen.push(wurfListeScreen(n)),
-        };
-      });
-      return menuScreen({ title: 'Würfelprotokoll', subtitle: 'Meisterwürfe und je Held. Tooltip zeigt den letzten Wurf, Enter öffnet die Liste. Escape zurück.', items }).build();
+          onSelect: () => screen.push(wurfListeScreen()),
+        },
+        {
+          label: 'Protokoll leeren',
+          hint: 'wirft alle eigenen Würfe aus der Liste',
+          detail: 'Leert die Liste der Meisterwürfe. Sie lebt ohnehin nur, solange das Programm läuft.',
+          onSelect: () => { wurflog.leeren(); screen.refresh(); sprache.sage('Protokoll geleert.'); },
+        },
+      ];
+      return menuScreen({ title: 'Würfelprotokoll', subtitle: 'Deine eigenen Würfe, auch die verdeckten. Tooltip zeigt den letzten Wurf, Enter öffnet die Liste. Escape zurück.', items }).build();
     },
     onShow() { sprache.sage('Würfelprotokoll.'); },
   };
@@ -239,7 +251,7 @@ export function charaktereScreen() {
     items: [
       { label: 'Charakteransicht meine Initiativephase', hint: 'Status und Werte der Helden, verdeckt würfeln', onSelect: () => screen.push(charAnsichtInitiativeScreen()) },
       { label: 'Charakterbögen', hint: 'die Bögen der Gruppe zum Nachlesen', onSelect: () => screen.push(charakterboegenScreen()) },
-      { label: 'Würfelprotokoll', hint: 'Meisterwürfe und die Würfe jedes Helden, neueste oben', onSelect: () => screen.push(wurfProtokollScreen()) },
+      { label: 'Würfelprotokoll', hint: 'deine eigenen Würfe, auch die verdeckten, neueste oben', onSelect: () => screen.push(wurfProtokollScreen()) },
     ],
   });
 }

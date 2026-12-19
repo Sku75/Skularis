@@ -4,6 +4,66 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.52, 19. Dezember 2026
+
+
+Die Übertragung trägt nur noch Ton
+
+- Bis jetzt baute Skularis unter einem Schlüssel ZWEI Verbindungen auf: das
+  Radio für den Ton und daneben einen Datenkanal für Spielerliste,
+  Würfelprotokoll und einen Herzschlag alle zwölf Sekunden. Wer den Ton wollte,
+  bekam den zweiten Kanal zwangsweise dazu.
+- Dieser zweite Kanal machte die Meldungen mitten im Spiel: "Verbindung zum
+  Meister getrennt", "Verbindung gestört", "Verbindung zum Meister verloren",
+  "Verbindung zum Meister eingeschlafen, ich verbinde neu". Keine davon betraf
+  den Ton. Der Ton lief weiter, während die Ansage einen Abbruch meldete.
+- Dazu lief bei einer flatternden Leitung JEDE der beiden Verbindungen ihre
+  eigene Wiederhol-Leiter, dreimal alle fünf, dann dreimal alle zehn Sekunden.
+  Jeder Versuch des Datenkanals baute dabei eine neue Anmeldung beim Vermittler
+  auf, genau während der Ton selbst neu aushandelte. Und der Spieler schickte
+  nach jedem Wiederverbinden sein GANZES Würfelprotokoll hinterher, bis zu
+  dreihundert Einträge am Stück, in denselben Moment hinein.
+- Der Kanal ist abgeschaltet. Übertragen wird ausschließlich der Ton. Keine
+  Würfe, keine Statuswerte, keine Post. Eine Verbindung, ein Zweck.
+- Nebenwirkung: Das stille Diagnose-Protokoll schreibt im Spiel nichts mehr,
+  denn es schnitt nur diesen Kanal mit.
+
+
+Die Post ruht
+
+- Die Post-Menüs sind Platzhalter. Beim Spieler steht an gewohnter Stelle
+  "Post, ruht"; dahinter liegen nur noch Verbinden und Trennen für den Ton.
+- Der Meistertisch F5 heißt jetzt "Notizen und Ablageregal". Die Notizen je
+  Charakter und das Ablageregal bleiben vollständig erhalten, nur die
+  Post-Punkte sind ein ruhender Eintrag geworden.
+- Strg B ist frei: es gibt nichts mehr abzurufen. Die Taste steht damit auch
+  nicht mehr in der Tastenbelegung.
+- Gespeicherte Nachrichten gehen nicht verloren. Posteingang, Postausgang und
+  Ablage stehen weiter in der Abenteuer- und Meister-Datei; die Ablage ist
+  weiter lesbar.
+- Der Programmteil für die Post bleibt unangetastet liegen, nur eben
+  unbenutzt. Wird die Post je wieder gebraucht, ist sie zurückzuholen.
+
+
+Würfelprotokoll und Spielerliste
+
+- Das Würfelprotokoll am Meistertisch führt jetzt deine EIGENEN Würfe, auch die
+  verdeckten aus der Charakteransicht, dazu ein Punkt zum Leeren. Die Würfe der
+  Spieler standen nur dort, weil sie über den Datenkanal kamen.
+- Der Meister sieht nicht mehr, WER verbunden ist. Die Markierung "verbunden"
+  in der Charakteransicht und die Liste "Verbundene Spieler" sind weg. Was
+  bleibt, ist die Hörerzahl: sie steht im Audio-Bereich unter Verbindung in der
+  Statuszeile und kommt direkt aus dem Radio.
+
+
+Strg R, eine Taste für beide
+
+- Am Meistertisch startete Strg R bisher nur ein LAUFENDES Senden neu und
+  meldete sonst "Es wird gerade nicht gesendet". Jetzt fängt es auch an zu
+  senden, mit dem gemerkten Schlüssel.
+- Am Abenteuertisch baut Strg R die Tonverbindung unverändert neu auf, mit dem
+  gemerkten Schlüssel.
+
 Version 1.51, 19. Dezember 2026
 
 
