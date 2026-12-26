@@ -540,7 +540,7 @@ function kurztastenBelegungScreen() {
       }));
       return menuScreen({
         title: 'Audio-Schnelltasten (Meistertisch)',
-        subtitle: 'Die 24 Tasten für die Audio-Schnelltasten (Block 1 mit Strg, Block 2 mit Strg und Umschalt). Was jede Taste abspielt, legst du im Meistertisch unter F12, Bibliothek, Kurztasten fest. Escape zurück.',
+        subtitle: 'Die 24 Tasten für die Audio-Schnelltasten (Block 1 mit Strg, Block 2 mit Strg und Umschalt). Was jede Taste abspielt, legst du im Meistertisch unter F12, Schnelltasten Audios fest. Escape zurück.',
         items, filter: false,
       }).build();
     },

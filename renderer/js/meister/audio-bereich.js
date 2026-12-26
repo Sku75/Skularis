@@ -20,6 +20,7 @@ import * as player from './audio-player.js';
 import * as radio from '../net/radio.js';
 import * as sitzung from '../net/sitzung.js';
 import * as kurztasten from './kurztasten.js';
+import * as audioBlock from './audio-block.js';
 import * as einstellungen from '../daten/einstellungen.js';
 import { getMeister, speichere as speichereMeister } from './state.js';
 import { comboText } from '../shortcuts.js';
@@ -343,6 +344,7 @@ function speicherePlaylists() {
 /** Alles stoppen: laufende Klänge, Vorhören, Playlist und das Radio (Übertragung). */
 export function alleStoppen() {
   plAlleAbbrechen();
+  try { audioBlock.stoppeAlles(); } catch { /* egal */ }
   try { player.stoppeAlles(); } catch { /* egal */ }
   try { if (player.istVorhoeren()) player.beendeVorhoeren(); } catch { /* egal */ }
   try { radio.stopp(); } catch { /* egal */ }
@@ -356,6 +358,7 @@ export function alleStoppen() {
  */
 export function klaengeStoppen() {
   plAlleAbbrechen();
+  try { audioBlock.stoppeAlles(); } catch { /* egal */ }
   try { player.stoppeAlles(); } catch { /* egal */ }
   try { if (player.istVorhoeren()) player.beendeVorhoeren(); } catch { /* egal */ }
 }
@@ -389,6 +392,7 @@ export async function panikStufe() {
   } catch { /* egal */ }
   if (_panikStand < 2) {
     plAlleAbbrechen();
+    try { audioBlock.stoppeAlles(); } catch { /* egal */ }
     try { player.stoppeAlles(); } catch { /* egal */ }
     _panikStand = 2;
     return 2;
@@ -540,7 +544,8 @@ function meisterScreen() {
     subtitle: 'Bibliothek, Playlists, Verbindung, Lautstärken. Strg und F12 stoppt alles. Escape zurück.',
     items: [
       { label: 'Bibliothek', hint: 'deine Klänge nach Ordnern', onSelect: () => screen.push(bibliothekScreen()) },
-      { label: 'Kurztasten', hint: 'Strg-Tasten mit Klängen dieses Abenteuers belegen', onSelect: () => screen.push(kurztastenScreen()) },
+      { label: 'Schnelltasten Audios', hint: 'Strg-Tasten mit Klängen dieses Abenteuers belegen', onSelect: () => screen.push(kurztastenScreen()) },
+      { label: 'Audio-Block', hint: 'drei Spuren mit Titellisten, gespielt mit dem Nummernblock', onSelect: () => screen.push(audioBlock.audioBlockScreen()) },
       { label: 'Playlists', hint: 'eigene Zusammenstellungen, Auto abspielen', onSelect: () => screen.push(playlistsScreen()) },
       { label: 'Verbindung', hint: 'Schlüssel und Senden ans Radio', onSelect: () => screen.push(verbindungScreen()) },
       { label: 'Lautstärken', hint: 'eigene Audio-Lautstärke', onSelect: () => screen.push(lautstaerkenScreen()) },
@@ -579,12 +584,12 @@ function kurzSlotLabel(a, i) {
 
 function kurztastenScreen() {
   const scr = {
-    title: 'Kurztasten',
+    title: 'Schnelltasten Audios',
     build() {
       const a = getMeister();
       const wrap = document.createElement('div');
       wrap.className = 'db-menu ed-bereich';
-      wrap.appendChild(abschnittTitel('Kurztasten'));
+      wrap.appendChild(abschnittTitel('Schnelltasten Audios'));
       if (!a) { wrap.appendChild(infoZeile('Kein Meisterabenteuer geladen.', 'Öffne zuerst ein Meisterabenteuer.')); rueckKnopf(wrap); return wrap; }
       wrap.appendChild(infoZeile('Belege die Schnelltasten mit Klängen dieses Abenteuers.',
         'Block 1: Strg+1 bis Strg+´. Block 2: Strg+Shift+1 bis Strg+Shift+´. Im Spiel spielt ein Druck auf die Taste den Klang sofort, ohne Menü. Die Belegung gilt nur für dieses Meisterabenteuer; ein neues Abenteuer startet leer. Welche Taste welchen Platz auslöst, änderst du in den Optionen unter "Tasten neu belegen".'));
@@ -604,7 +609,7 @@ function kurztastenScreen() {
       rueckKnopf(wrap);
       return wrap;
     },
-    onShow() { sprache.sage('Kurztasten.'); },
+    onShow() { sprache.sage('Schnelltasten Audios.'); },
   };
   return scr;
 }

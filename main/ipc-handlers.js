@@ -211,6 +211,18 @@ ipcMain.handle('skularis:playlists-speichern', (_event, data) => {
   return fileOps.jsonSpeichern(playlistsPfad(), data.inhalt);
 });
 
+// --- Setups des Audio-Blocks (drei Spurlisten, global fuer alle Abenteuer) ---
+function audioblockSetupsPfad() {
+  const { getMeisterDatenOrdner } = require('./main');
+  return path.join(getMeisterDatenOrdner(), 'Audio-Block-Setups.json');
+}
+ipcMain.handle('skularis:audioblock-setups-laden', () => {
+  return fileOps.jsonLaden(audioblockSetupsPfad());
+});
+ipcMain.handle('skularis:audioblock-setups-speichern', (_event, data) => {
+  return fileOps.jsonSpeichern(audioblockSetupsPfad(), data.inhalt);
+});
+
 // --- Audio (Musik, Hintergrundstimmung, Spontansounds) ---
 ipcMain.handle('skularis:audio-wurzeln', () => {
   const { getAudioOrdner } = require('./main');

@@ -4,6 +4,94 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.54, 26. Dezember 2026
+
+
+Neu: der Audio-Block
+
+Im Audio-Bereich des Meistertisches (F12) heißt der bisherige Punkt
+"Kurztasten" jetzt "Schnelltasten Audios". Direkt darunter steht der neue Punkt
+"Audio-Block".
+
+Der Audio-Block hat drei Spuren, die gleichzeitig laufen: Spur 1 Musik,
+Spur 2 Background, Spur 3 SFX. Jede Spur ist eine geordnete Liste von Titeln.
+Ganz oben in jeder Spur steht "Hinzu": Dort wählst du Dateien aus deinen
+Audio-Ordnern, und zwar mehrere hintereinander, ohne das Menü zu verlassen.
+Zusätzlich gibt es "Diesen Ordner komplett hinzufügen". Die Titel bekommen
+Nummern, also M1, M2, M3 bei Musik, B1, B2 bei Background und S1, S2 bei SFX.
+Jeder Titel hat ein Untermenü mit nach oben, nach unten und löschen.
+
+Damit sind in einem Abenteuer beliebig viele Klänge erreichbar, nicht nur die
+24 Schnelltasten. Beide Wege laufen nebeneinander: Wenn Musik aus dem Block
+läuft und du eine Schnelltaste drückst, mischt sich der Klang dazu.
+
+Gespielt wird mit dem Nummernblock
+
+Der Nummernblock bildet ein Raster aus drei Spalten, eine je Spur.
+Obere Reihe 7, 8, 9: ein Titel hoch. Mittlere Reihe 4, 5, 6: ein Titel runter.
+Untere Reihe 1, 2, 3: Play und Pause. Spalte 1 ist Musik, Spalte 2 Background,
+Spalte 3 SFX.
+
+Schrägstrich macht leiser, Stern lauter, in Fünferschritten, und die Zahl wird
+angesagt. Geregelt wird immer die Spur, die du zuletzt angefasst hast, und dort
+der Titel, den du gerade hörst. Beim ersten Druck nach einem Wechsel wird die
+Spur mitgesagt, also "Musik 75", danach kommt nur noch die Zahl. Der Wert bleibt
+an diesem Titel hängen: Kommst du später zu ihm zurück, spielt er wieder mit
+seiner Lautstärke.
+
+Die 0 schaltet das Mischschema um. "Musik Front" nimmt die Spur Background um
+70 Prozent zurück, ein zweiter Druck stellt "Standard" wieder her. Beides wird
+angesagt.
+
+Das Komma schaltet die Schleife der zuletzt angefassten Spur an und aus, mit
+Ansage. Musik und Background stehen von Haus aus auf Schleife, SFX nicht.
+
+Wichtig: Der Nummernblock muss Zahlen schreiben, NumLock also an sein. Ist er
+aus, gehören dieselben Tasten der Menü-Navigation und dem Screenreader, und der
+Audio-Block rührt sie nicht an. Solange alle drei Spuren leer sind, fängt er
+überhaupt keine Taste ab.
+
+So verhält sich Play und Pause
+
+Läuft die Spur, hält der Druck sie an und merkt sich die Stelle. Der nächste
+Druck spielt dort weiter. Hast du zwischendurch mit hoch oder runter die Nummer
+verstellt, startet stattdessen der neu gewählte Titel von vorn. War die Spur
+schon angehalten, genügt ein Druck.
+
+Hoch und runter verschieben nur die Auswahl und sagen den Titel an, also
+"M3 Tavernenlied". Weicht seine Lautstärke von hundert ab, kommt sie dazwischen,
+also "M3, 80, Tavernenlied". Der laufende Titel läuft dabei ungestört weiter.
+Das Durchrollen lädt bewusst keine Datei, damit es auch über vierzig Titel
+flüssig bleibt.
+
+Blenden
+
+Spur 1 Musik blendet in knapp fünf Sekunden ein und in gut neun Sekunden aus.
+Spur 2 Background blendet in beide Richtungen in knapp fünf Sekunden. Spur 3 SFX
+blendet dynamisch, ein Fünftel der Dateilänge und höchstens eine Sekunde, damit
+auch ein kurzer Schlag sofort da ist. Das Fortsetzen nach einer Pause blendet
+kurz ein, man kennt die Stelle ja.
+
+Setups
+
+Unter "Setup speichern" legst du die drei Spurlisten samt Lautstärken und
+Schleifen unter einem Namen ab. Setups gelten für alle Meisterabenteuer, eine
+Zusammenstellung lässt sich also in jeder Runde laden oder wieder löschen. Sie
+liegen neben den Playlists in Meister\Daten-sets. Die aktuelle Zusammenstellung
+gehört dagegen zum geöffneten Meisterabenteuer und ist beim nächsten Öffnen
+von selbst wieder da.
+
+Technischer Hinweis
+
+Musik und Background laufen als Datenstrom, nicht als vollständig entpackte
+Datei. Fünf Minuten Musik sind entpackt rund hundert Megabyte; bei einer Liste
+aus vierzig Titeln wäre der Arbeitsspeicher der Flaschenhals. SFX läuft weiter
+über den bisherigen Weg, weil kurze Effekte sofort anspringen müssen.
+
+Alles stoppen und Strg mit F12 räumen den Block mit ab, und das Verlassen des
+Meistertisches beendet auch seine Spuren.
+
+
 Version 1.53, 19. Dezember 2026
 
 

@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('skularis', {
     audioMeineWaehlen:    ()        => ipcRenderer.invoke('skularis:audio-meine-waehlen'),
     playlistsLaden:       ()        => ipcRenderer.invoke('skularis:playlists-laden'),
     playlistsSpeichern:   (inhalt)  => ipcRenderer.invoke('skularis:playlists-speichern', { inhalt }),
+    audioblockSetupsLaden:     ()      => ipcRenderer.invoke('skularis:audioblock-setups-laden'),
+    audioblockSetupsSpeichern: (inhalt) => ipcRenderer.invoke('skularis:audioblock-setups-speichern', { inhalt }),
     boxHochladen:         (code, inhalt) => ipcRenderer.invoke('skularis:box-hochladen', { code, inhalt }),
     boxAbholen:           (code)    => ipcRenderer.invoke('skularis:box-abholen', { code }),
     postSenden:           (code, empfaenger, daten) => ipcRenderer.invoke('skularis:post-senden', { code, empfaenger, daten }),

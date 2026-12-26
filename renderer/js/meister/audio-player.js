@@ -80,13 +80,17 @@ function monitorZiel() {
 // einer Reihe loest ein neuer Klang den alten ab, ueber die Reihen hinweg
 // laufen beide. Der Name 'hintergrund' bleibt Reihe 1, damit alle bisherigen
 // Aufrufer unveraendert weiterlaufen.
-const _kanaele = { abspielen: null, hintergrund: null, hintergrund2: null, einspielen: null };
-const KANAELE = ['abspielen', 'hintergrund', 'hintergrund2', 'einspielen'];
+// 'blockSfx' ist die SFX-Spur des Audio-Blocks (seit 1.54). Sie laeuft ueber den
+// bewaehrten Weg mit dekodiertem Puffer, weil Effekte kurz sind und sofort
+// anspringen muessen. Musik und Background des Blocks laufen dagegen als
+// Datenstrom und haengen sich selbst an den mixBus (siehe audio-block.js).
+const _kanaele = { abspielen: null, hintergrund: null, hintergrund2: null, einspielen: null, blockSfx: null };
+const KANAELE = ['abspielen', 'hintergrund', 'hintergrund2', 'einspielen', 'blockSfx'];
 /** Die beiden Hintergrund-Reihen (Reihe 1, Reihe 2). */
 export const HINTERGRUND_KANAELE = ['hintergrund', 'hintergrund2'];
 // Pausierte Klaenge je Kanal (fuer Pause/Weiter der Schnelltasten). Merkt sich die
 // Stelle im Track, damit ein zweiter Tastendruck an genau dieser Stelle weiterspielt.
-const _pausiert = { abspielen: null, hintergrund: null, hintergrund2: null, einspielen: null };
+const _pausiert = { abspielen: null, hintergrund: null, hintergrund2: null, einspielen: null, blockSfx: null };
 const _decodeCache = new Map(); // pfad -> AudioBuffer
 
 function ctx() {
@@ -169,8 +173,9 @@ function rampe(gain, ziel, dauer) {
 }
 
 /** Einen laufenden Klang weich ausblenden und danach stoppen. */
-function blendeAus(eintrag, dauer = FADE_AUS) {
+function blendeAus(eintrag, dauer) {
   if (!eintrag) return;
+  if (dauer === undefined) dauer = (typeof eintrag.fadeAus === 'number') ? eintrag.fadeAus : FADE_AUS;
   try {
     rampe(eintrag.gain.gain, 0, dauer);
     eintrag.source.stop(ctx().currentTime + dauer + 0.05);
@@ -191,9 +196,14 @@ function gibFrei(kanal, eintrag) {
  * @param {boolean} [opts.loop=false]  in Schleife
  * @param {number}  [opts.pegel=1]     Ziel-Lautstaerke 0..1 (Hintergrund: getHintergrundPegel())
  * @param {Function}[opts.onEnde]      Aufruf bei NATUERLICHEM Ende (Playlist-Weiter)
+ * @param {number|'auto'}[opts.fadeEin] Einblendzeit in Sekunden; 'auto' rechnet ein
+ *   Fuenftel der Dateilaenge, gedeckelt auf opts.fadeMax (fuer kurze Effekte)
+ * @param {number} [opts.fadeAus]      Ausblendzeit in Sekunden (auch fuer Pause und Stop)
+ * @param {number} [opts.fadeMax=1]    Deckel fuer 'auto'
  */
 export async function spieleKanal(kanal, datei, opts = {}) {
-  const { loop = false, pegel = 1, onEnde, offset = 0 } = opts;
+  const { loop = false, pegel = 1, onEnde, offset = 0, fadeAus, fadeMax = 1 } = opts;
+  let fadeEin = opts.fadeEin;
   const puffer = await ladePuffer(datei.pfad);
   const c = ctx();
   _pausiert[kanal] = null; // ein Neustart verwirft eine evtl. gemerkte Pause dieses Kanals
@@ -209,7 +219,11 @@ export async function spieleKanal(kanal, datei, opts = {}) {
   if (alt) { alt.gestoppt = true; if (alt.zurueck) { try { alt.zurueck(); } catch { /* egal */ } } blendeAus(alt); }
   const startAt = c.currentTime;
   const startOffset = (puffer.duration && offset > 0) ? Math.min(offset, Math.max(0, puffer.duration - 0.05)) : 0;
-  const eintrag = { source, gain, name: datei.name, pfad: datei.pfad, pegel, loop, gestoppt: false, startTime: startAt, offset: startOffset };
+  // Einblendzeit bestimmen: ausdruecklich gesetzt, 'auto' aus der Dateilaenge,
+  // sonst wie bisher (Schleife lang, Einmaliges kurz).
+  if (fadeEin === 'auto') fadeEin = Math.max(0.05, Math.min(fadeMax, (puffer.duration || 1) / 5));
+  if (typeof fadeEin !== 'number') fadeEin = loop ? FADE_EIN : FADE_EIN_KURZ;
+  const eintrag = { source, gain, name: datei.name, pfad: datei.pfad, pegel, loop, gestoppt: false, startTime: startAt, offset: startOffset, fadeAus };
   _kanaele[kanal] = eintrag;
   source.onended = () => {
     try { gain.disconnect(); } catch { /* egal */ }
@@ -217,7 +231,7 @@ export async function spieleKanal(kanal, datei, opts = {}) {
     if (!eintrag.gestoppt && typeof onEnde === 'function') { try { onEnde(); } catch { /* egal */ } }
   };
   source.start(startAt, startOffset);
-  rampe(gain.gain, pegel, loop ? FADE_EIN : FADE_EIN_KURZ);
+  rampe(gain.gain, pegel, fadeEin);
 }
 
 /**
@@ -240,7 +254,8 @@ export function pausiereKanal(kanal) {
   // Schleife ueber 4,8 Sekunden eingeblendet hatte. Die gemerkte Stelle wird zum
   // Zeitpunkt des Tastendrucks genommen, beim Weiterspielen ueberlappt das
   // Ausblenden also um diese Zeit. Das faellt nicht auf und klingt sauberer.
-  try { rampe(e.gain.gain, 0, FADE_AUS); e.source.stop(c.currentTime + FADE_AUS + 0.05); } catch { /* schon gestoppt */ }
+  const aus = (typeof e.fadeAus === 'number') ? e.fadeAus : FADE_AUS;
+  try { rampe(e.gain.gain, 0, aus); e.source.stop(c.currentTime + aus + 0.05); } catch { /* schon gestoppt */ }
   _pausiert[kanal] = { pfad: e.pfad, name: e.name, pegel: e.pegel, loop: e.loop, pos: pos };
   return true;
 }
@@ -292,6 +307,30 @@ export function setzePegelFuer(pfad, pegel) {
     }
   }
   return false;
+}
+
+/** Die Lautstaerke eines KANALS live setzen (0..1). Anders als setzePegelFuer
+ *  geht das nicht ueber den Dateipfad — der Audio-Block kann denselben Titel auf
+ *  mehreren Spuren liegen haben, da waere der Pfad nicht eindeutig. */
+export function setzePegelKanal(kanal, pegel, dauer = 0.2) {
+  const e = _kanaele[kanal];
+  if (!e) return false;
+  const p = Math.max(0, Math.min(1, pegel));
+  e.pegel = p;
+  try { rampe(e.gain.gain, Math.max(0.0001, p), dauer); } catch { /* egal */ }
+  return true;
+}
+
+/**
+ * Zugang zum gemeinsamen Mix fuer eigene Quellen (Audio-Block, seit 1.54).
+ * Wer hier etwas anhaengt, landet automatisch im Sendestrom ans Radio UND in der
+ * eigenen Abhoerung — genau wie alles andere, was der Meister abspielt. Der
+ * Aufrufer ist selbst dafuer verantwortlich, seine Knoten wieder zu trennen.
+ * @returns {{ctx: AudioContext, mixBus: GainNode}}
+ */
+export function mixAnschluss() {
+  const c = ctx();
+  return { ctx: c, mixBus: _mixBus };
 }
 
 // --- Alt-API (Rueckwaertskompatibilitaet) --------------------------------

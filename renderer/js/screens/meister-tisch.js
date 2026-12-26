@@ -235,6 +235,9 @@ function oeffneHub() {
   });
   // Die Audio-Schnelltasten (Strg 1 bis Strg Acute) brauchen ihren Handler.
   import('../meister/kurztasten.js').then(m => m.initHandler()).catch(() => {});
+  // Der Audio-Block hoert auf den Nummernblock (nur mit NumLock an, nur wenn der
+  // Block Inhalt hat) — siehe meister/audio-block.js.
+  import('../meister/audio-block.js').then(m => m.initHandler()).catch(() => {});
 
   let hub;
   const regelHelden = () => (getMeister().charaktere || []).map(c => ({ name: c.name, charakter: c.bogen }));
