@@ -4,6 +4,46 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.59, 27. Dezember 2026
+
+
+Die Ansagen des Audio-Blocks gehen jetzt über den Fokus
+
+Der Mitschnitt aus 1.58 hat die Sache entschieden. Beim Hänger stand in der
+Datei: Taste angekommen, Fenster im Vordergrund, Dokument mit Fokus, Text
+nachweislich in der Ansage-Region. Skularis hat also alles richtig gemacht und
+der Screenreader hat trotzdem geschwiegen. Die Ansage-Region ist nach einem
+Wechsel zu anderen Programmen nicht verlässlich.
+
+Was dagegen den ganzen Abend ohne einen einzigen Aussetzer lief: Jedes
+angesprungene Element wird vorgelesen. Genau diesen Weg nehmen die Ansagen des
+Audio-Blocks ab jetzt. Das gerade fokussierte Element bekommt die Ansage für
+einen Moment als Namen und wird neu angesprungen; danach steht sein echter Name
+wieder da. Der Fokus bleibt dabei, wo er ist, Eingabetaste, Pfeile und Escape
+wirken also unverändert. Der Weg schreibt auch auf die Braillezeile.
+
+Dazu eine Kleinigkeit aus dem Mitschnitt: Trägt ein Dateiname seine Nummer
+schon selbst, etwa "B01 Feuer in der Jurte" an erster Stelle, wurde sie doppelt
+angesagt ("B1 B01 Feuer in der Jurte"). Jetzt bleibt der Name allein stehen,
+sofern die Nummern übereinstimmen.
+
+Der stille Mitschnitt in skularis-diagnose.log läuft weiter, bis du bestätigst,
+dass die Ansagen über Stunden halten.
+
+
+Würfelbecher ganz oben im Bereich F3
+
+Der Kampfspieltisch (F3) hat als ersten Punkt einen Würfelbecher. Darin liegen
+dieselben Würfe wie im Becher der Spieler am Abenteuertisch: 1 W6, 2 W6, 1 W20,
+3 W20 und ein freier Wurf mit Anzahl, Würfeltyp und Modifikator. Enter würfelt,
+das Ergebnis steht rechts in der Zeile, und Umschalt mit Pfeil runter liest den
+letzten Wurf noch einmal vor.
+
+Gewürfelt wird wie gewohnt verdeckt über die Meister-Würfel, mit Ansage und
+Protokoll. Es ist derselbe Becher, der auch auf der Würfelebene des Brettes
+liegt; dort hieß er bisher "Freier Wurf" und heißt jetzt überall gleich.
+
+
 Version 1.58, 27. Dezember 2026
 
 

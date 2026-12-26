@@ -5,7 +5,7 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron')
 const path = require('path');
 const fs = require('fs');
 
-const VERSION = 'Skularis 1.58';
+const VERSION = 'Skularis 1.59';
 let mainWindow = null;
 
 // Single Instance Lock

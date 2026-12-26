@@ -181,6 +181,73 @@ export function sage(text) {
   ansagen('sr-live', text);
 }
 
+// Fuer die Fokus-Ansage gemerkte echte Namen, damit sie sicher zurueckkommen.
+let _fokusTimer = null;
+let _fokusZurueck = null;
+const FOKUS_ZURUECK_MS = 2500;
+
+function echteNamenZurueck() {
+  const z = _fokusZurueck;
+  _fokusZurueck = null;
+  if (!z) return;
+  try {
+    if (z.label === null) z.el.removeAttribute('aria-label'); else z.el.setAttribute('aria-label', z.label);
+    if (z.rolle === null) z.el.removeAttribute('aria-roledescription'); else z.el.setAttribute('aria-roledescription', z.rolle);
+  } catch { /* Element kann inzwischen weg sein */ }
+}
+
+/**
+ * Ansage ueber den FOKUS statt ueber die aria-live-Region.
+ *
+ * Warum: Die Live-Region ist in dieser Umgebung nicht verlaesslich. Am
+ * 26. und 27.12.2026 hat der Mitschnitt gezeigt, dass Skularis den Text
+ * nachweislich in die Region schreibt (Fenster im Vordergrund, Dokument mit
+ * Fokus, Text in der Region) und der Screenreader trotzdem schweigt, sobald
+ * zwischendurch andere Programme benutzt wurden. Was dagegen den ganzen Abend
+ * ohne Aussetzer lief: Jedes angesprungene Element wird vorgelesen.
+ *
+ * Deshalb bekommt das gerade fokussierte Element den Ansagetext kurz als Namen
+ * und wird neu angesprungen. Der Fokus bleibt also, wo er ist — Eingabetaste,
+ * Pfeile und Escape wirken unveraendert weiter —, nur der Name ist fuer einen
+ * Moment die Ansage. Danach steht der echte Name wieder da. Das Rollenwort
+ * ("Schalter") wird in dieser Zeit unterdrueckt, damit die Ansage sauber bleibt.
+ *
+ * Ohne brauchbares Element (Textfeld, offener Dialog, Fokus auf dem Dokument)
+ * geht die Ansage den gewohnten Weg ueber die Region.
+ *
+ * @returns {boolean} true, wenn ueber den Fokus angesagt wurde
+ */
+export function sageAmFokus(text) {
+  if (!_an || !text) return false;
+  const el = document.activeElement;
+  const tag = el && el.tagName;
+  const unbrauchbar = !el || el === document.body || el === document.documentElement
+    || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+    || (el.isContentEditable === true) || document.querySelector('dialog[open]');
+  if (unbrauchbar) { sage(text); return false; }
+  const fertig = _aufbereiten(text);
+  const jetzt = (typeof performance !== 'undefined' ? performance.now() : 0);
+  if (fertig === _letzterText && (jetzt - _letzteZeit) < DUBLETTE_MS) return true;
+  _letzterText = fertig;
+  _letzteZeit = jetzt;
+  // Steht noch ein alter Name zum Zuruecksetzen an, erst den erledigen.
+  if (_fokusZurueck && _fokusZurueck.el !== el) { clearTimeout(_fokusTimer); echteNamenZurueck(); }
+  if (!_fokusZurueck) {
+    _fokusZurueck = {
+      el,
+      label: el.getAttribute('aria-label'),
+      rolle: el.getAttribute('aria-roledescription'),
+    };
+  }
+  el.setAttribute('aria-label', fertig);
+  el.setAttribute('aria-roledescription', ' ');
+  try { el.blur(); el.focus(); } catch { /* egal */ }
+  if (DIAG_AN) diag(`Ansage am Fokus "${fertig}" | Element: ${tag}${el.className ? '.' + String(el.className).split(' ')[0] : ''}`);
+  clearTimeout(_fokusTimer);
+  _fokusTimer = setTimeout(echteNamenZurueck, FOKUS_ZURUECK_MS);
+  return true;
+}
+
 /**
  * Polite Ansage — reiht sich ein.
  * Entspricht sprache.sage_zusatz() in Python.

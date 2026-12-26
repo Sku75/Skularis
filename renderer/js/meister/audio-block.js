@@ -116,6 +116,14 @@ export function hatInhalt() {
 
 function sichere() { try { speichere(); } catch { /* Nebenspeichern, Fehler egal */ } }
 
+/**
+ * Ansage des Blocks. Geht ueber den Fokus, nicht ueber die Live-Region: Der
+ * Mitschnitt vom 27.12.2026 hat gezeigt, dass die Region nach Programmwechseln
+ * stumm bleibt, obwohl der Text nachweislich darin steht. Siehe
+ * sprache.sageAmFokus.
+ */
+function melde(text) { sprache.sageAmFokus(text); }
+
 /** Nummer eines Titels, wie sie angesagt wird: M1, B3, S12. */
 export function nummer(key, i) {
   return `${spurInfo(key).praefix}${i + 1}`;
@@ -131,7 +139,17 @@ export function titelLabel(key, i) {
   const t = sp && sp.titel[i];
   if (!t) return nummer(key, i);
   const lv = (typeof t.lautstaerke === 'number') ? t.lautstaerke : 100;
-  return lv === 100 ? `${nummer(key, i)} ${t.name}` : `${nummer(key, i)} ${t.name}, ${lv}`;
+  const kopf = nummer(key, i);
+  // Viele Dateinamen trangen die Nummer schon selbst ("B01 Feuer in der Jurte").
+  // Dann wurde sie doppelt angesagt ("B1 B01 Feuer in der Jurte"). Beginnt der
+  // Name mit DERSELBEN Nummer, auch mit fuehrender Null, bleibt er allein stehen.
+  const eigene = String(t.name || '').match(/^([A-Za-z]?)0*(\d+)[\s.,:;_-]*/);
+  const info = spurInfo(key);
+  const passt = eigene
+    && Number(eigene[2]) === (i + 1)
+    && (eigene[1] === '' || eigene[1].toUpperCase() === info.praefix);
+  const text = passt ? String(t.name).trim() : `${kopf} ${t.name}`;
+  return lv === 100 ? text : `${text}, ${lv}`;
 }
 
 // --- Liste bearbeiten ----------------------------------------------------
@@ -681,7 +699,7 @@ async function sfxStarten(index) {
 
 // --- Bedienung ----------------------------------------------------------
 
-function leerMelden(key) { sprache.sage(`${spurTitel(key)} ist leer.`); }
+function leerMelden(key) { melde(`${spurTitel(key)} ist leer.`); }
 
 /** Play und Pause einer Spur (Tasten 1, 2, 3). */
 async function playPause(key) {
@@ -695,12 +713,12 @@ async function playPause(key) {
     // Druck beginnt wieder von vorn.
     if (sfxLaeuft()) {
       player.stoppeKanal('blockSfx');
-      sprache.sage(`${nummer(key, sp.index)} gestoppt.`);
+      melde(`${nummer(key, sp.index)} gestoppt.`);
       return;
     }
-    sprache.sage(`${nummer(key, sp.index)} läuft.`);
+    melde(`${nummer(key, sp.index)} läuft.`);
     try { await sfxStarten(sp.index); }
-    catch (e) { console.error('Audio-Block SFX:', e); sprache.sage('Der Klang konnte nicht gestartet werden.'); }
+    catch (e) { console.error('Audio-Block SFX:', e); melde('Der Klang konnte nicht gestartet werden.'); }
     return;
   }
 
@@ -708,7 +726,7 @@ async function playPause(key) {
   // Taste angekommen ist, auch wenn die Datei noch gelesen wird.
   const s = _slots[key];
   if (s && s.status === 'laeuft') {
-    sprache.sage(`${nummer(key, s.index)} pausiert.`);
+    melde(`${nummer(key, s.index)} pausiert.`);
     stromPausieren(key);
     return;
   }
@@ -717,15 +735,15 @@ async function playPause(key) {
     // Hat der Meister inzwischen die Nummer verstellt, startet der neu gewaehlte
     // Titel von vorn, und die gemerkte Stelle ist hinfaellig.
     if (s.index === sp.index) {
-      sprache.sage(`${nummer(key, s.index)} weiter.`);
+      melde(`${nummer(key, s.index)} weiter.`);
       await stromWeiter(key);
       return;
     }
     stromVerwerfen(key);
   }
-  sprache.sage(`${nummer(key, sp.index)} läuft.`);
+  melde(`${nummer(key, sp.index)} läuft.`);
   try { await stromStarten(key, sp.index, 0); }
-  catch (e) { console.error('Audio-Block starten:', e); sprache.sage('Der Titel konnte nicht gestartet werden.'); }
+  catch (e) { console.error('Audio-Block starten:', e); melde('Der Titel konnte nicht gestartet werden.'); }
 }
 
 /** Einen Titel hoch oder runter waehlen (Tasten 7, 8, 9 und 4, 5, 6).
@@ -738,12 +756,12 @@ function schritt(key, richtung) {
   const neu = sp.index + richtung;
   if (neu < 0 || neu >= sp.titel.length) {
     sounds.play('grenze');
-    sprache.sage(titelLabel(key, sp.index));
+    melde(titelLabel(key, sp.index));
     return;
   }
   sp.index = neu;
   sichereSpaeter();
-  sprache.sage(titelLabel(key, sp.index));
+  melde(titelLabel(key, sp.index));
 }
 
 /** Die Lautstaerke des gewaehlten Titels der zuletzt angefassten Spur aendern. */
@@ -767,8 +785,8 @@ function lautstaerkeAendern(richtung) {
     sichereSpaeter();
     wendePegelAn(key, 0.2);
   }
-  if (_pegelAngesagtFuer !== key) { _pegelAngesagtFuer = key; sprache.sage(`${spurInfo(key).name} ${neu}`); }
-  else sprache.sage(String(neu));
+  if (_pegelAngesagtFuer !== key) { _pegelAngesagtFuer = key; melde(`${spurInfo(key).name} ${neu}`); }
+  else melde(String(neu));
 }
 
 /** Die Lautstaerke eines laufenden Titels nachziehen (nach Regeln oder Mischen). */
@@ -793,7 +811,7 @@ function mischungUmschalten() {
   b.mischung = (b.mischung === 'musikFront') ? 'standard' : 'musikFront';
   sichereSpaeter();
   wendePegelAn('background', 0.8);
-  sprache.sage(b.mischung === 'musikFront' ? 'Musik Front.' : 'Standard.');
+  melde(b.mischung === 'musikFront' ? 'Musik Front.' : 'Standard.');
 }
 
 /** Schleife der zuletzt angefassten Spur umschalten (Komma). */
@@ -804,7 +822,7 @@ function schleifeTaste() {
   const an = schleifeUmschalten(key);
   const s = _slots[key];
   if (s) { try { s.el.loop = an; } catch { /* egal */ } }
-  sprache.sage(`Schleife ${an ? 'an' : 'aus'}, ${spurInfo(key).name}.`);
+  melde(`Schleife ${an ? 'an' : 'aus'}, ${spurInfo(key).name}.`);
 }
 
 /**

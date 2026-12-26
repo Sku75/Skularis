@@ -29,6 +29,11 @@ export function szenenBereichScreen() {
       const a = getMeister();
       const n = ((a.tisch && a.tisch.karten) || []).length;
       const items = [
+        {
+          label: 'Würfelbecher',
+          hint: '1 W6, 2 W6, 1 W20, 3 W20 und freier Wurf, verdeckt',
+          onSelect: () => oeffneFreierWurf(),
+        },
         { label: 'Kampfspieltisch', hint: `das aufgebaute Brett, ${n} Karten`, onSelect: () => screen.push(tischBoardScreen()) },
         { label: 'Kampfspieltisch bestuecken', hint: 'Karten aus Spieler, NPC, Gegner oder Sets auf den Tisch holen', onSelect: () => screen.push(bestueckenScreen()) },
         { label: 'Sets', hint: 'vorbereitete Kartenbuendel anlegen und verwalten', onSelect: () => screen.push(setsScreen()) },
@@ -54,7 +59,7 @@ function istGegner(k) { return k.art === 'gegner'; }
 function istFreund(k) { return k.art === 'spieler' || k.art === 'freund'; }
 
 const WUERFEL = [
-  { key: 'frei', name: 'Freier Wurf', oeffne: oeffneFreierWurf },
+  { key: 'frei', name: 'Würfelbecher', oeffne: oeffneFreierWurf },
   { key: 'monster', name: 'Monsterwurf', oeffne: oeffneMonsterwurf },
   { key: 'spieler', name: 'Spielerwurf', oeffne: oeffneSpielerwurf },
 ];

@@ -2,7 +2,8 @@
  * Skularistool — Meistertisch: Wuerfelebene des Kampfspieltisches.
  *
  * Mittlere Ebene des Spielbretts, mit links/rechts erreichbar. Drei Eintraege:
- *   - Freier Wurf: die Schnellwuerfe (1W6, 2W6, 1W20, 3W20) und ein freier Wurf.
+ *   - Wuerfelbecher: die Schnellwuerfe (1W6, 2W6, 1W20, 3W20) und ein freier Wurf.
+ *     Derselbe Becher steht seit 1.59 auch ganz oben im Bereich F3.
  *   - Monsterwurf: einen Gegner vom Tisch waehlen, dann Attacke, Parade, Schaden
  *     oder Ausweichen (Ausweichen aus dem Statblock-Feld).
  *   - Spielerwurf: einen Spieler oder freundlichen NPC vom Tisch waehlen, dann
@@ -62,7 +63,7 @@ function schnellItem(id, label, anzahl, seiten) {
 
 export function oeffneFreierWurf() {
   screen.push({
-    title: 'Freier Wurf',
+    title: 'Würfelbecher',
     build() {
       const items = [
         schnellItem('mw-w6', '1 W6', 1, 6),
@@ -77,12 +78,12 @@ export function oeffneFreierWurf() {
         },
       ];
       return menuScreen({
-        title: 'Freier Wurf',
+        title: 'Würfelbecher',
         subtitle: 'Enter würfelt verdeckt. Shift und Pfeil-runter liest den letzten Wurf. Escape zurück.',
         items,
       }).build();
     },
-    onShow() { sprache.sage('Freier Wurf. Verdeckte Meister-Würfe.'); },
+    onShow() { sprache.sage('Würfelbecher. Verdeckte Meister-Würfe.'); },
   });
 }
 
