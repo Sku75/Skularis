@@ -4,6 +4,21 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.57, 26. Dezember 2026
+
+
+Play und Pause werden im Audio-Block angesagt
+
+Bisher war allein die Musik die Rückmeldung. Jetzt sagt jede der drei Spuren,
+was der Druck bewirkt hat: "M2 läuft" beim Start, "M2 pausiert" beim Anhalten,
+"M2 weiter" beim Fortsetzen an der gemerkten Stelle. Ein Effekt meldet "S1
+läuft" und beim Abbrechen "S1 gestoppt".
+
+Die Ansage kommt sofort beim Tastendruck, noch bevor die Datei gelesen ist. So
+weißt du gleich, dass die Taste angekommen ist, auch wenn der Ton erst eine
+halbe Sekunde später einblendet.
+
+
 Version 1.56, 26. Dezember 2026
 
 

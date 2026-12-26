@@ -683,21 +683,37 @@ async function playPause(key) {
   if (key === 'sfx') {
     // Ein Effekt kennt keine Pause: Laeuft er, wird er abgebrochen, der naechste
     // Druck beginnt wieder von vorn.
-    if (sfxLaeuft()) { player.stoppeKanal('blockSfx'); return; }
+    if (sfxLaeuft()) {
+      player.stoppeKanal('blockSfx');
+      sprache.sage(`${nummer(key, sp.index)} gestoppt.`);
+      return;
+    }
+    sprache.sage(`${nummer(key, sp.index)} läuft.`);
     try { await sfxStarten(sp.index); }
     catch (e) { console.error('Audio-Block SFX:', e); sprache.sage('Der Klang konnte nicht gestartet werden.'); }
     return;
   }
 
+  // Angesagt wird SOFORT, vor dem Laden: So weiss der Meister gleich, dass die
+  // Taste angekommen ist, auch wenn die Datei noch gelesen wird.
   const s = _slots[key];
-  if (s && s.status === 'laeuft') { stromPausieren(key); return; }
+  if (s && s.status === 'laeuft') {
+    sprache.sage(`${nummer(key, s.index)} pausiert.`);
+    stromPausieren(key);
+    return;
+  }
   if (s && s.status === 'pause') {
     // Steht die Auswahl noch auf demselben Titel, geht es an der Stelle weiter.
     // Hat der Meister inzwischen die Nummer verstellt, startet der neu gewaehlte
     // Titel von vorn, und die gemerkte Stelle ist hinfaellig.
-    if (s.index === sp.index) { await stromWeiter(key); return; }
+    if (s.index === sp.index) {
+      sprache.sage(`${nummer(key, s.index)} weiter.`);
+      await stromWeiter(key);
+      return;
+    }
     stromVerwerfen(key);
   }
+  sprache.sage(`${nummer(key, sp.index)} läuft.`);
   try { await stromStarten(key, sp.index, 0); }
   catch (e) { console.error('Audio-Block starten:', e); sprache.sage('Der Titel konnte nicht gestartet werden.'); }
 }
