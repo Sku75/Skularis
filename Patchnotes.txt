@@ -4,6 +4,33 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.58, 27. Dezember 2026
+
+
+Musik läuft nicht mehr in der Schleife
+
+Spur 1 Musik stand ab Werk auf Schleife. Das war falsch gewählt: Ein Stück soll
+ausklingen und die Spur dann stehen. Vorhandene Meisterabenteuer werden beim
+nächsten Öffnen einmalig umgestellt. Wer die Schleife für die Musik haben will,
+schaltet sie mit dem Komma an, und diese Entscheidung bleibt dann erhalten.
+Spur 2 Background läuft weiter ab Werk in der Schleife, Spur 3 SFX nicht.
+
+
+Nachbesserung an den Ansagen des Audio-Blocks
+
+Steht der Tastatur-Fokus nach einem Wechsel in ein anderes Programm nicht mehr
+im Bildschirm, meldet Windows Änderungen der Ansage-Region dem Screenreader
+teilweise nicht mehr. Der Audio-Block holt den Fokus deshalb vor jeder Taste
+still zurück, wenn er draußen steht. Im Menü fällt das nicht auf, weil der
+Screenreader dort das angesprungene Element selbst liest.
+
+Dazu läuft ein stiller Mitschnitt: Jede Ansage schreibt eine Zeile in die Datei
+skularis-diagnose.log neben dem Programmordner, mit dem Text, dem Stand des
+Fensters und dem Fokus. Hängt die Ansage noch einmal, steht in der Datei, was
+im Augenblick des Schweigens los war. Der Mitschnitt kostet keinen Ton und
+keine Ansage und verschwindet wieder, sobald die Ursache feststeht.
+
+
 Version 1.57, 26. Dezember 2026
 
 

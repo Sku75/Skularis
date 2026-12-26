@@ -16,6 +16,7 @@ import * as modul from './core/modul.js';
 import * as startScreen from './screens/start.js';
 import { hatInhalt } from './core/infotext.js';
 import { knopfDialog } from './ui/dialog.js';
+import { diag } from './core/diag.js';
 import * as kurztasten from './meister/kurztasten.js';
 // Die grossen Audio- und Netzmodule (audio-bereich, audio-player, radio) werden
 // hier bewusst NICHT mehr beim Programmstart geladen — sie kommen erst mit ihrem
@@ -116,6 +117,7 @@ function registriereFokusWaechter() {
   // Wurfergebnisse). Am Menue faellt das nicht auf, weil NVDA dort das fokussierte
   // Element selbst liest.
   const regionenFrisch = () => { try { sprache.regionenErneuern(); } catch { /* egal */ } };
+  window.addEventListener('blur', () => diag('Fenster abgegeben (blur).'));
   window.addEventListener('focus', regionenFrisch);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) regionenFrisch(); });
   window.addEventListener('focus', () => setTimeout(() => {

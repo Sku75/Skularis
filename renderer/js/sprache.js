@@ -6,6 +6,7 @@
  */
 
 import * as einstellungen from './daten/einstellungen.js';
+import { diag } from './core/diag.js';
 
 let _an = true;
 let _gesperrt = false;
@@ -87,6 +88,9 @@ const REGIONEN = ['sr-live', 'sr-polite', 'sr-status'];
 // wieder abraeumen. Jetzt schreibt allein eine kurze Uhr; mehrere Ansagen im
 // selben Augenblick fasst sie weiterhin zu einer zusammen, die letzte gewinnt.
 const NOTBREMSE_MS = 60;
+// Mitschnitt der Ansagen in skularis-diagnose.log. Steht hier EIN Schalter,
+// damit er nach geklaertem Fehler mit einer Zeile wieder verschwindet.
+const DIAG_AN = true;
 
 /**
  * Den Text als FRISCHEN Knoten in die Region haengen, statt nur ihren Text zu
@@ -99,11 +103,19 @@ const NOTBREMSE_MS = 60;
  */
 function schreibeInRegion(elId, text) {
   const el = document.getElementById(elId);
-  if (!el) return;
+  if (!el) { diag(`Ansage ${elId} FEHLT im Dokument: "${text}"`); return; }
   while (el.firstChild) el.removeChild(el.firstChild);
   const zeile = document.createElement('div');
   zeile.textContent = text;
   el.appendChild(zeile);
+  // Mitschnitt, bis der Hänger der Ansagen geklaert ist (26.12.2026): Wir sehen
+  // damit, ob der Text wirklich in die Region geschrieben wurde und wie der
+  // Fokus stand, als der Screenreader geschwiegen hat.
+  if (DIAG_AN) {
+    const a = document.activeElement;
+    const wer = a ? (a.tagName + (a.id ? '#' + a.id : '') + (a.className ? '.' + String(a.className).split(' ')[0] : '')) : 'nichts';
+    diag(`Ansage ${elId} "${text.trim()}" | Dokument hat Fokus: ${document.hasFocus()} | sichtbar: ${!document.hidden} | Fokus auf: ${wer} | in der Region: ${el.textContent.trim().length > 0}`);
+  }
 }
 
 /**
@@ -113,6 +125,7 @@ function schreibeInRegion(elId, text) {
  * beim Zurueckholen des Fensters gerufen (app.js).
  */
 export function regionenErneuern() {
+  if (DIAG_AN) diag('Ansage-Regionen frisch eingehaengt (Fenster zurueck).');
   for (const id of REGIONEN) {
     const alt = document.getElementById(id);
     if (!alt || !alt.parentNode) continue;

@@ -27,13 +27,15 @@ import { jaNeinDialog, textDialog } from '../ui/dialog.js';
 import { aktiverBereich } from '../ui/reiter-hub.js';
 import * as player from './audio-player.js';
 import { getMeister, speichere } from './state.js';
+import { diag } from '../core/diag.js';
+import * as navigation from '../navigation.js';
 
 const ipc = window.skularis?.ipc;
 
 // Die drei Spuren. Die Reihenfolge ist zugleich die Spaltenfolge auf dem
 // Nummernblock (Spalte 1 Musik, Spalte 2 Background, Spalte 3 SFX).
 export const SPUREN = [
-  { key: 'musik', nr: 1, name: 'Musik', praefix: 'M', schleifeStd: true },
+  { key: 'musik', nr: 1, name: 'Musik', praefix: 'M', schleifeStd: false },
   { key: 'background', nr: 2, name: 'Background', praefix: 'B', schleifeStd: true },
   { key: 'sfx', nr: 3, name: 'SFX', praefix: 'S', schleifeStd: false },
 ];
@@ -88,6 +90,14 @@ export function block() {
     }
   }
   if (b.mischung !== 'musikFront') b.mischung = 'standard';
+  // Bis 1.57 lief die Musik ab Werk in der Schleife. Das war falsch gewaehlt:
+  // Ein Stueck soll ausklingen und die Spur dann stehen. Vorhandene Abenteuer
+  // werden einmalig umgestellt; wer die Schleife will, schaltet sie mit dem
+  // Komma wieder an, und diese Entscheidung bleibt dann erhalten.
+  if (!b.schleifeUmgestellt) {
+    b.schleifeUmgestellt = true;
+    b.spuren.musik.schleife = false;
+  }
   return b;
 }
 
@@ -871,7 +881,13 @@ export function initHandler() {
     if (!hatInhalt()) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    // Steht der Tastatur-Fokus gar nicht im Bildschirm (etwa nach einem Wechsel
+    // in ein anderes Programm und zurueck), meldet Chromium Aenderungen der
+    // Ansage-Region dem Screenreader teilweise nicht mehr. Deshalb den Fokus
+    // vorher still zurueckholen — steht er schon richtig, passiert nichts.
+    if (!navigation.imPanel()) { try { navigation.zurueckInsPanel(false); } catch { /* egal */ } }
     const [was, key] = befehl;
+    diag(`Block Taste ${e.code} -> ${was} ${key || ''} (Fokus im Panel: ${navigation.imPanel()})`);
     if (was === 'play') playPause(key);
     else if (was === 'hoch') schritt(key, -1);
     else if (was === 'runter') schritt(key, 1);
