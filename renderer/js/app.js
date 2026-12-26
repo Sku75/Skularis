@@ -110,6 +110,14 @@ function sichereStartfokus() {
 }
 
 function registriereFokusWaechter() {
+  // Beim Zurueckholen des Fensters auch die Ansage-Regionen frisch einhaengen:
+  // Chromium meldet die alten Knoten dem Screenreader danach mitunter nicht mehr,
+  // und dann bleiben alle Ansagen stumm, die ohne Fokuswechsel kommen (Audio-Block,
+  // Wurfergebnisse). Am Menue faellt das nicht auf, weil NVDA dort das fokussierte
+  // Element selbst liest.
+  const regionenFrisch = () => { try { sprache.regionenErneuern(); } catch { /* egal */ } };
+  window.addEventListener('focus', regionenFrisch);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) regionenFrisch(); });
   window.addEventListener('focus', () => setTimeout(() => {
     // Draußen? Zurückholen. Drinnen? Den Punkt einmal neu setzen, damit der
     // Screenreader beim Zurückkommen sagt, wo man steht — sonst liest er das

@@ -79,17 +79,53 @@ let _wechsel = false;
 let _letzterText = '';
 let _letzteZeit = -100000;
 const DUBLETTE_MS = 150;
-const _pendingRaf = {};
-// Notbremse, falls der Bildaufbau steht: requestAnimationFrame feuert NICHT,
-// solange das Fenster verdeckt oder minimiert ist (Chromium drosselt dann den
-// Zeichentakt). Frueher blieb die Ansage in genau dem Fall ewig haengen und
-// NVDA sagte gar nichts mehr, obwohl das Programm arbeitete. Jetzt laeuft
-// parallel eine Uhr; wer zuerst kommt, schreibt den Text, der andere wird
-// abgeraeumt.
+const _pending = {};
+const REGIONEN = ['sr-live', 'sr-polite', 'sr-status'];
+// Die Ansage wird NICHT mehr ueber requestAnimationFrame geschrieben. Der
+// Zeichentakt steht, solange das Fenster verdeckt oder minimiert ist, und eine
+// spaeter nachgeholte Bildfolge konnte die Ansage des naechsten Tastendrucks
+// wieder abraeumen. Jetzt schreibt allein eine kurze Uhr; mehrere Ansagen im
+// selben Augenblick fasst sie weiterhin zu einer zusammen, die letzte gewinnt.
 const NOTBREMSE_MS = 60;
-function ansagen(elId, text) {
+
+/**
+ * Den Text als FRISCHEN Knoten in die Region haengen, statt nur ihren Text zu
+ * tauschen. Grund: Nach einem Wechsel in den Hintergrund und zurueck hat NVDA
+ * eine unveraenderte Region teilweise nicht mehr beachtet — dann kam gar keine
+ * Ansage mehr, obwohl das Programm arbeitete (aufgefallen am 26.12.2026 beim
+ * Audio-Block, der als Einziger ohne Fokuswechsel ansagt; im Menue liest NVDA
+ * das fokussierte Element selbst und es fiel deshalb nicht auf). Ein neu
+ * eingefuegter Knoten ist fuer aria-live eine Ergaenzung und wird gelesen.
+ */
+function schreibeInRegion(elId, text) {
   const el = document.getElementById(elId);
   if (!el) return;
+  while (el.firstChild) el.removeChild(el.firstChild);
+  const zeile = document.createElement('div');
+  zeile.textContent = text;
+  el.appendChild(zeile);
+}
+
+/**
+ * Die drei Regionen gegen frische, leere Kopien tauschen. Nach einem Wechsel in
+ * den Hintergrund meldet Chromium die alten Knoten dem Screenreader mitunter
+ * nicht mehr; ein neu eingehaengtes Element wird wieder sauber beachtet. Wird
+ * beim Zurueckholen des Fensters gerufen (app.js).
+ */
+export function regionenErneuern() {
+  for (const id of REGIONEN) {
+    const alt = document.getElementById(id);
+    if (!alt || !alt.parentNode) continue;
+    const frisch = alt.cloneNode(false);
+    alt.parentNode.replaceChild(frisch, alt);
+    if (_pending[id]) { clearTimeout(_pending[id]); _pending[id] = 0; }
+  }
+  _letzterText = '';
+  _letzteZeit = -100000;
+}
+
+function ansagen(elId, text) {
+  if (!document.getElementById(elId)) return;
   // Dublette verschlucken: Beim Anspringen eines Elements sagen oft zwei Wege
   // denselben Text fast gleichzeitig an (Pfeil-Ansage plus Fokus-Ansage, teils
   // in verschiedenen Regionen). Innerhalb eines kurzen Fensters nur einmal
@@ -100,21 +136,14 @@ function ansagen(elId, text) {
   _letzteZeit = jetzt;
   _wechsel = !_wechsel;
   const marker = _wechsel ? ' ' : '';
-  el.textContent = '';
-  // Mehrere Ansagen im SELBEN Frame (Bildschirm-Titel + onShow-Ansage +
+  // Mehrere Ansagen im SELBEN Augenblick (Bildschirm-Titel + onShow-Ansage +
   // Aktions-Rueckmeldung nach screen.refresh) zu EINER zusammenfassen: die letzte
   // gewinnt. So liest NVDA beim Oeffnen/Auffrischen nicht Titel UND Ansage getrennt.
-  const offen = _pendingRaf[elId];
-  if (offen) { cancelAnimationFrame(offen.raf); clearTimeout(offen.uhr); }
-  const schreibe = () => {
-    const p = _pendingRaf[elId];
-    if (!p) return;
-    cancelAnimationFrame(p.raf);
-    clearTimeout(p.uhr);
-    _pendingRaf[elId] = 0;
-    el.textContent = text + marker;
-  };
-  _pendingRaf[elId] = { raf: requestAnimationFrame(schreibe), uhr: setTimeout(schreibe, NOTBREMSE_MS) };
+  if (_pending[elId]) clearTimeout(_pending[elId]);
+  _pending[elId] = setTimeout(() => {
+    _pending[elId] = 0;
+    schreibeInRegion(elId, text + marker);
+  }, NOTBREMSE_MS);
 }
 
 /**

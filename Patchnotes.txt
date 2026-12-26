@@ -4,6 +4,34 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.56, 26. Dezember 2026
+
+
+Die Ansagen des Audio-Blocks verstummten nach einer Weile
+
+Im Praxistest blieben nach ein paar Durchgängen und einem Wechsel in den
+Hintergrund die Titelansagen des Audio-Blocks aus. Schalten und Spielen liefen
+weiter, nur gesagt wurde nichts mehr. Im Menü fiel es nicht auf, weil der
+Screenreader dort das angesprungene Element selbst vorliest.
+
+Der Audio-Block ist die einzige Stelle, die ohne Fokuswechsel etwas ansagt, er
+hängt also allein an der Ansage-Region im Seitenaufbau. Zwei Dinge haben ihr
+zugesetzt. Erstens wurde der Text bisher im Zeichentakt des Fensters
+geschrieben; der steht, solange das Fenster verdeckt oder im Hintergrund ist,
+und die später nachgeholte Bildfolge konnte die Ansage des nächsten
+Tastendrucks wieder abräumen. Zweitens meldet Windows eine unveränderte Region
+dem Screenreader nach einem solchen Wechsel mitunter nicht mehr.
+
+Jetzt schreibt allein eine kurze Uhr, und jede Ansage hängt sich als frischer
+Knoten in die Region, statt nur deren Text zu tauschen. Kommt das Fenster aus
+dem Hintergrund zurück, werden die drei Regionen außerdem frisch eingehängt.
+Das Zusammenfassen mehrerer Ansagen im selben Augenblick bleibt, es wird also
+weiterhin nicht Titel und Meldung getrennt vorgelesen.
+
+Das betraf auch alle anderen Meldungen ohne Fokuswechsel, etwa Wurfergebnisse
+am Meistertisch.
+
+
 Version 1.55, 26. Dezember 2026
 
 
