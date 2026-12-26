@@ -11,7 +11,7 @@ import { getMeister, speichere } from './state.js';
 import { protokolliere } from '../core/meister-abenteuer.js';
 import { wurfKennung, kennungsTon, mitKennung } from '../core/triumph.js';
 import { zeigeProbenwurf, zeigeSchadenswurf, mitProbeWort } from '../ui/wurf-anzeige.js';
-import { malusAus, ergebnisRechnung, malusHerkunft } from '../core/malus.js';
+import { malusAus, ergebnisRechnung, malusHerkunft } from '../core/probenrechnung.js';
 
 function mittel3(w) { const s = [...w].sort((a, b) => a - b); return s[1]; }
 

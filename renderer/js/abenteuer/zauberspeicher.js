@@ -23,7 +23,7 @@ import { knopfDialog } from '../ui/dialog.js';
 import { getAbenteuer, speichere } from './state.js';
 import { getDb } from '../core/db-laden.js';
 import { zauberListe } from './kampf-menues.js';
-import { malusAusRessourcen, ergebnisRechnung } from '../core/malus.js';
+import { malusAusRessourcen, ergebnisRechnung } from '../core/probenrechnung.js';
 
 function hatVorteil(char, n) {
   return (char.vorteile || []).some(x => (typeof x === 'string' ? x : x.name) === n);

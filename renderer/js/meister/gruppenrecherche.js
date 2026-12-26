@@ -18,7 +18,7 @@ import { getDb } from '../core/db-laden.js';
 import { fertigkeitProbenwert, fertigkeitBasiswert, attributProbenwert, abgeleiteteWerte } from '../core/regeln.js';
 import { getMeister } from './state.js';
 import { verdeckteProbe } from './wuerfel.js';
-import { malusAusVitalitaet, ergebnisRechnung } from '../core/malus.js';
+import { malusAusVitalitaet, ergebnisRechnung } from '../core/probenrechnung.js';
 import { beschreibungFuer } from '../core/beschreibung.js';
 
 const ATTRIBUTE = {

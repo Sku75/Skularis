@@ -21,7 +21,7 @@ function pruefe(was, ist, soll) {
 const wundabzug = (e) => Math.max(0, 2 * ((e || 0) - 2));
 const malusAus = (wu, er) => wundabzug((Number(wu) || 0) + (Number(er) || 0));
 
-// ergebnisRechnung aus core/malus.js
+// ergebnisRechnung aus core/probenrechnung.js
 function ergebnisRechnung(roh, erschwernis = 0, malus = 0) {
   const e = Number(erschwernis) || 0;
   const m = Math.max(0, Number(malus) || 0);
@@ -92,8 +92,8 @@ console.log('--- Quelldateien ---');
 const regeln = fs.readFileSync('renderer/js/core/regeln.js', 'utf8');
 pruefe('wundabzug unveraendert in regeln.js',
   /Math\.max\(0,\s*2\s*\*\s*\(\(einschraenkungen\s*\|\|\s*0\)\s*-\s*2\)\)/.test(regeln), true);
-const malus = fs.readFileSync('renderer/js/core/malus.js', 'utf8');
-pruefe('malus.js nutzt wundabzug aus regeln.js', /import \{ wundabzug \} from '\.\/regeln\.js'/.test(malus), true);
+const malus = fs.readFileSync('renderer/js/core/probenrechnung.js', 'utf8');
+pruefe('probenrechnung.js nutzt wundabzug aus regeln.js', /import \{ wundabzug \} from '\.\/regeln\.js'/.test(malus), true);
 
 console.log('');
 console.log(fehler === 0 ? 'ALLES OK' : fehler + ' FEHLER');

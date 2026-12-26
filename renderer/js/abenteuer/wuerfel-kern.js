@@ -15,7 +15,7 @@ import * as screen from '../ui/screen.js';
 import { menuScreen } from '../ui/menu-screen.js';
 import { knopfDialog, erschwernisDialog } from '../ui/dialog.js';
 import { protokolliere } from '../core/abenteuer.js';
-import { malusAusRessourcen, ergebnisRechnung, malusHerkunft } from '../core/malus.js';
+import { malusAusRessourcen, ergebnisRechnung, malusHerkunft } from '../core/probenrechnung.js';
 import { getAbenteuer, speichere } from './state.js';
 import * as modul from '../core/modul.js';
 import * as wurflog from '../core/wurflog.js';
@@ -30,7 +30,7 @@ import { zeigeProbenwurf, zeigeSchadenswurf, mitProbeWort } from '../ui/wurf-anz
  * Erschwernis-Dialog einstellt. Am Meistertisch (Charakteransicht) sind die
  * Zaehler leer, dort bleibt der Abzug automatisch null.
  */
-/** Wunden und Erschoepfung des laufenden Abenteuers als Malus. Rechnung in core/malus.js. */
+/** Wunden und Erschoepfung des laufenden Abenteuers als Malus. Rechnung in core/probenrechnung.js. */
 function einschraenkungsAbzug() {
   try {
     const a = getAbenteuer();

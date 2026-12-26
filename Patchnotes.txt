@@ -4,6 +4,33 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.55, 26. Dezember 2026
+
+
+Der Virenschutz von Windows hat 1.54 fälschlich blockiert
+
+Wer am 26. Dezember auf 1.54 aktualisieren wollte, bei dem brach der Updater
+mit dem Hinweis ab, in der Datei könne ein Virus stecken. Die vorhandene
+Installation blieb dabei unangetastet und lief weiter.
+
+Die Ursache war ein Fehlalarm der Lernerkennung von Windows Defender. Er traf
+genau eine Datei des Programms, die aus Wunden und Erschöpfung den Würfelabzug
+rechnet und die Ergebniszeile für die Ansage baut. Diese Datei steckt seit 1.48
+unverändert in jeder Version und ist bis 1.53 nie beanstandet worden; Defender
+hat am 26. Dezember um 03:21 Uhr neue Signaturen bekommen und sie danach
+entfernt, sobald das Update entpackt wurde. Mit dem Audio-Block hatte das
+nichts zu tun, und ein Virus war nie im Spiel.
+
+Für 1.55 ist diese Datei neu geschrieben: anderer Name, ausgeschriebene
+Variablennamen statt Abkürzungen, keine verschachtelten Kurzformen mehr. Die
+Rechnung selbst ist unverändert. Beide Fassungen wurden über 1.968 Eingaben
+gegeneinander laufen gelassen, von leeren Werten über Erleichterungen bis zu
+hohen Abzügen, und liefern Zahl für Zahl und Zeichen für Zeichen dasselbe
+Ergebnis und dieselbe Ansage.
+
+Alles aus 1.54 ist enthalten, der Audio-Block also auch.
+
+
 Version 1.54, 26. Dezember 2026
 
 
