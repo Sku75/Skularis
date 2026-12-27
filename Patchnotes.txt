@@ -4,6 +4,39 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.64, 27. Dezember 2026
+
+
+Musik blendet weicher aus, und zwei Titel werden übergeblendet
+
+Die Musik wird jetzt über 6 Sekunden leiser, wenn du sie stoppst oder pausierst.
+Vorher waren es 9,6 Sekunden.
+
+Startest du mitten im Stück einen anderen Titel derselben Spur, werden die beiden
+jetzt übergeblendet: Der neue kommt über 6 Sekunden hoch, während der alte über
+dieselben 6 Sekunden heruntergeht. Für die Dauer der Blende sind beide zu hören.
+
+Bisher gab es dort überhaupt keine Blende. Der laufende Titel wurde in derselben
+Hundertstelsekunde weggeworfen, in der der neue anfing, und weil der neue erst
+einblenden musste, klang es wie ein Loch statt wie ein Übergang.
+
+Wichtig am neuen Ablauf ist der Zeitpunkt. Die Übergabe geschieht erst in dem
+Augenblick, in dem der neue Titel wirklich zu spielen beginnt, nicht schon beim
+Tastendruck. Das Laden der Datei liegt davor und dauert je nach Größe
+unterschiedlich lang; würde die Blende schon beim Tastendruck anfangen, wäre sie
+beim eigentlichen Start des neuen Titels schon halb vorbei.
+
+Die Stimmungsspur blendet auf demselben Weg über, mit ihren eigenen 4,8 Sekunden.
+Auch dort war bisher ein harter Schnitt, der bei Hintergrundgeräuschen noch
+unangenehmer auffällt als bei Musik.
+
+Zwei Dinge wurden dabei nebenbei besser. Lässt sich eine Datei nicht laden, läuft
+die bisherige Musik einfach weiter, statt dass es still wird — vorher wurde erst
+weggeworfen und dann geladen. Und der Panikknopf erwischt jetzt auch einen Titel,
+der gerade aus einer Überblendung ausklingt; vorher wäre der danach noch
+sekundenlang zu hören gewesen.
+
+
 Version 1.63, 27. Dezember 2026
 
 

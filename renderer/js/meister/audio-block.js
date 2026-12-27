@@ -487,11 +487,16 @@ function ordnerScreen(pfad, titel, key, zurueckZu, meineAudios) {
 // Effekte sind kurz, muessen sofort anspringen und werden oft wiederholt, also
 // nuetzt dort der Zwischenspeicher.
 
-// Blendzeiten in Sekunden. Spur 1 blendet doppelt so lang aus wie ein (Wunsch
-// des Nutzers), Spur 2 symmetrisch wie im alten Modul, SFX sehr kurz.
+// Blendzeiten in Sekunden, je Spur drei Werte:
+//   ein   Einblenden, wenn vorher nichts lief
+//   aus   Ausblenden ohne Nachfolger (Stopp, Pause, Panik)
+//   ueber Ueberblenden, wenn ein anderer Titel DERSELBEN Spur gestartet wird
+// Musik blendet auf Wunsch des Nutzers ueber 6 Sekunden aus und ebenso lang in
+// den neuen Titel hinueber (Stand 1.64; vorher 9,6 Sekunden aus und beim
+// Titelwechsel ein harter Schnitt ohne jede Blende).
 const FADES = {
-  musik: { ein: 4.8, aus: 9.6 },
-  background: { ein: 4.8, aus: 4.8 },
+  musik: { ein: 4.8, aus: 6.0, ueber: 6.0 },
+  background: { ein: 4.8, aus: 4.8, ueber: 4.8 },
 };
 const FADE_WEITER = 1.2;   // Fortsetzen nach einer Pause: kurz, man kennt die Stelle ja
 const SFX_FADE_MAX = 1.0;  // Deckel fuer das dynamische Einblenden von SFX
@@ -505,6 +510,38 @@ const _slots = { musik: null, background: null };
 /** Der laufende oder pausierte Datenstrom einer Spur (oder null). SFX hat keinen,
  *  er laeuft ueber den Puffer-Kanal des Players. */
 function laufenderSlot(key) { return _slots[key] || null; }
+
+// Stroeme, die gerade ausklingen. Waehrend einer Ueberblendung laufen auf einer
+// Spur kurz ZWEI Titel: der neue steht in _slots, der alte haengt hier und geht
+// herunter. Ohne diese Liste wuerde "Alles stoppen" den ausklingenden Titel nicht
+// erwischen, und er waere nach dem Panikknopf noch sekundenlang zu hoeren.
+let _ausklang = [];
+
+/** Einen abgehaengten Strom herunterblenden und danach wegraeumen. */
+function ausblendenUndRaeumen(s, dauer) {
+  if (!s) return;
+  // Ein noch offener Halt-Auftrag (vom Pausieren) gilt nicht mehr.
+  if (s.halt) { clearTimeout(s.halt); s.halt = null; }
+  _ausklang.push(s);
+  rampe(s.gain.gain, 0, dauer);
+  const weg = () => {
+    _ausklang = _ausklang.filter((x) => x !== s);
+    raeumeSlot(s);
+  };
+  s.halt = setTimeout(weg, Math.round(dauer * 1000) + 150);
+}
+
+/** Alle ausklingenden Stroeme sofort kurz abwuergen (Panikknopf, Setup laden). */
+function ausklangKuerzen(dauer = 0.2) {
+  for (const s of _ausklang.slice()) {
+    if (s.halt) { clearTimeout(s.halt); s.halt = null; }
+    rampe(s.gain.gain, 0, dauer);
+    setTimeout(() => {
+      _ausklang = _ausklang.filter((x) => x !== s);
+      raeumeSlot(s);
+    }, Math.round(dauer * 1000) + 120);
+  }
+}
 
 // Die zuletzt angefasste Spur. Daran haengen Lautstaerke, Schleife und die
 // Ansage — angefasst heisst gestartet ODER in der Liste bewegt.
@@ -570,7 +607,7 @@ function raeumeSlot(s) {
 }
 
 /** Blendzeiten einer Spur (SFX laeuft nicht als Strom, hat hier also nichts verloren). */
-function fades(key) { return FADES[key] || { ein: 1, aus: 1 }; }
+function fades(key) { return FADES[key] || { ein: 1, aus: 1, ueber: 1 }; }
 
 // Laufende Startvorgaenge je Spur. Ein Start muss auf die Datei warten; druckt
 // der Meister in dieser Zeit noch einmal, darf der erste Start sich nicht
@@ -593,23 +630,43 @@ function stromStoppen(key, dauer) {
   const s = _slots[key];
   if (!s) return false;
   _slots[key] = null;
-  const aus = (typeof dauer === 'number') ? dauer : fades(key).aus;
-  rampe(s.gain.gain, 0, aus);
-  setTimeout(() => raeumeSlot(s), Math.round(aus * 1000) + 150);
+  ausblendenUndRaeumen(s, (typeof dauer === 'number') ? dauer : fades(key).aus);
   return true;
 }
 
-/** Einen Titel als Datenstrom starten. Ein vorhandener Strom dieser Spur wird
- *  vorher verworfen (innerhalb einer Spur laeuft immer nur ein Titel). */
+/** Nur die Startmarke weiterzaehlen: ein laufender Startvorgang dieser Spur gilt
+ *  damit als ueberholt und bricht sich selbst ab. Der gerade klingende Titel
+ *  bleibt dabei UNANGETASTET — er wird erst in dem Augenblick uebergeblendet, in
+ *  dem der neue Titel wirklich zu spielen beginnt (siehe stromStarten). */
+function markeZiehen(key) {
+  _startMarke[key] = (_startMarke[key] || 0) + 1;
+}
+
+/** Einen Titel als Datenstrom starten.
+ *
+ *  Laeuft auf dieser Spur schon ein Titel, wird UEBERGEBLENDET: der neue kommt
+ *  hoch, waehrend der alte heruntergeht, beide sind fuer die Dauer der Blende
+ *  gleichzeitig zu hoeren. Vorher wurde der alte Titel in derselben
+ *  Hundertstelsekunde weggeworfen, in der der neue anfing — ein harter Schnitt,
+ *  und weil der neue erst einblenden musste, klang es wie ein Loch.
+ *
+ *  Entscheidend ist der ZEITPUNKT: Der alte Titel geht erst in dem Augenblick
+ *  herunter, in dem der neue wirklich zu spielen beginnt. Das Laden der Datei
+ *  liegt davor und dauert je nach Groesse unterschiedlich lang; wuerde die Blende
+ *  schon beim Tastendruck anfangen, waere sie beim Start des neuen Titels schon
+ *  halb vorbei. Nebenwirkung, die erwuenscht ist: Laesst sich die neue Datei gar
+ *  nicht laden, laeuft die alte Musik einfach weiter, statt dass es still wird. */
 async function stromStarten(key, index, offset = 0) {
   const sp = spur(key);
   const t = sp && sp.titel[index];
   if (!t) return false;
-  stromVerwerfen(key);
+  markeZiehen(key);
   const marke = _startMarke[key];
   const { ctx, mixBus } = player.mixAnschluss();
   let url = null;
   let el = null;
+  let quelle = null;
+  let gain = null;
   try {
     const r = await ipc.audioDatei(t.pfad);
     if (!r || r.fehler || !r.bytes) throw new Error((r && r.fehler) || 'Datei nicht lesbar');
@@ -628,23 +685,38 @@ async function stromStarten(key, index, offset = 0) {
     if (offset > 0 && isFinite(el.duration)) {
       try { el.currentTime = Math.min(offset, Math.max(0, el.duration - 0.2)); } catch { /* egal */ }
     }
-    const quelle = ctx.createMediaElementSource(el);
-    const gain = ctx.createGain();
+    quelle = ctx.createMediaElementSource(el);
+    gain = ctx.createGain();
     gain.gain.value = 0.0001;
     quelle.connect(gain);
     gain.connect(mixBus);
     const slot = { el, quelle, gain, url, index, name: t.name, pfad: t.pfad, status: 'laeuft', pos: 0, halt: null };
-    _slots[key] = slot;
     // Natuerliches Ende ohne Schleife: Platz raeumen, der naechste Druck faengt
     // wieder von vorn an.
     el.onended = () => { if (_slots[key] === slot) { _slots[key] = null; raeumeSlot(slot); } };
+    // Bis hierher ist der neue Titel stumm (gain steht auf 0,0001) und der alte
+    // laeuft unveraendert weiter. Erst play() bringt ihn wirklich zum Klingen.
     await el.play();
-    rampe(gain.gain, effPegel(key, t), fades(key).ein);
+    if (marke !== _startMarke[key]) throw new Error('abgebrochen');
+    // UEBERGABE, jetzt und keinen Augenblick frueher: Der bisherige Titel dieser
+    // Spur wird abgehaengt und heruntergeblendet, der neue tritt an seine Stelle
+    // und kommt genauso lang hoch, wie der alte heruntergeht — damit die
+    // Lautstaerke in der Mitte der Blende nicht einbricht.
+    const alt = _slots[key];
+    if (alt) ausblendenUndRaeumen(alt, fades(key).ueber);
+    _slots[key] = slot;
+    rampe(gain.gain, effPegel(key, t), alt ? fades(key).ueber : fades(key).ein);
     return true;
   } catch (e) {
-    // Aufraeumen, damit kein stummes Element und kein Blob liegen bleibt.
+    // Aufraeumen, damit kein stummes Element, kein Blob und kein Tonweg am
+    // Mischpult liegen bleibt. Die Uebergabe hat hier noch nicht stattgefunden,
+    // der bisher laufende Titel bleibt also unangetastet und spielt weiter —
+    // genau das ist gewollt: Eine Datei, die sich nicht laden laesst, darf nicht
+    // dazu fuehren, dass es am Spieltisch still wird.
     if (_slots[key] && _slots[key].el === el) _slots[key] = null;
     try { if (el) { el.pause(); el.removeAttribute('src'); el.load(); } } catch { /* egal */ }
+    try { if (quelle) quelle.disconnect(); } catch { /* egal */ }
+    try { if (gain) gain.disconnect(); } catch { /* egal */ }
     try { if (url) URL.revokeObjectURL(url); } catch { /* egal */ }
     if (String(e && e.message) === 'abgebrochen') return false;
     throw e;
@@ -739,7 +811,8 @@ async function playPause(key) {
       await stromWeiter(key);
       return;
     }
-    stromVerwerfen(key);
+    // Kein Verwerfen mehr: Der laufende Titel wird von stromStarten
+    // uebergeblendet, sobald der neue wirklich spielt.
   }
   melde(`${nummer(key, sp.index)} läuft.`);
   try { await stromStarten(key, sp.index, 0); }
@@ -832,12 +905,15 @@ function schleifeTaste() {
 export function stoppeAlles(dauer = PANIK_FADE) {
   stromStoppen('musik', dauer);
   stromStoppen('background', dauer);
+  // Auch ein Titel, der gerade aus einer Ueberblendung ausklingt, muss weg —
+  // sonst ist er nach dem Panikknopf noch sekundenlang zu hoeren.
+  ausklangKuerzen(dauer);
   try { player.stoppeKanal('blockSfx'); } catch { /* egal */ }
 }
 
 /** Laeuft gerade etwas aus dem Block? */
 export function istAktiv() {
-  return Boolean(_slots.musik || _slots.background || sfxLaeuft());
+  return Boolean(_slots.musik || _slots.background || _ausklang.length || sfxLaeuft());
 }
 
 /** Beim Loeschen oder Ersetzen eines Titels: laeuft genau dieser, wird er
