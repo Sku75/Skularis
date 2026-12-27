@@ -16,7 +16,6 @@ import * as modul from './core/modul.js';
 import * as startScreen from './screens/start.js';
 import { hatInhalt } from './core/infotext.js';
 import { knopfDialog } from './ui/dialog.js';
-import { diag } from './core/diag.js';
 import * as kurztasten from './meister/kurztasten.js';
 // Die grossen Audio- und Netzmodule (audio-bereich, audio-player, radio) werden
 // hier bewusst NICHT mehr beim Programmstart geladen — sie kommen erst mit ihrem
@@ -75,7 +74,6 @@ async function init() {
   registriereEscape();
   registriereFokusWaechter();
   registriereTabKopfzeile();
-  registriereFokuswache();
   registriereAudioTaste();
   registriereAnwendungsLautstaerke();
   registriereQuit();
@@ -112,15 +110,6 @@ function sichereStartfokus() {
 }
 
 function registriereFokusWaechter() {
-  // Beim Zurueckholen des Fensters auch die Ansage-Regionen frisch einhaengen:
-  // Chromium meldet die alten Knoten dem Screenreader danach mitunter nicht mehr,
-  // und dann bleiben alle Ansagen stumm, die ohne Fokuswechsel kommen (Audio-Block,
-  // Wurfergebnisse). Am Menue faellt das nicht auf, weil NVDA dort das fokussierte
-  // Element selbst liest.
-  const regionenFrisch = () => { try { sprache.regionenErneuern(); } catch { /* egal */ } };
-  window.addEventListener('blur', () => diag('Fenster abgegeben (blur).'));
-  window.addEventListener('focus', regionenFrisch);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) regionenFrisch(); });
   window.addEventListener('focus', () => setTimeout(() => {
     // Draußen? Zurückholen. Drinnen? Den Punkt einmal neu setzen, damit der
     // Screenreader beim Zurückkommen sagt, wo man steht — sonst liest er das
@@ -133,28 +122,6 @@ function registriereFokusWaechter() {
     el.blur();
     el.focus();
   }, 60));
-}
-
-/**
- * Fokuswache: Der Fokus gehoert IMMER in den offenen Bildschirm (oder in einen
- * offenen Dialog). Landet er im Nichts — weil ein Element verschwand, ein
- * Bildschirm spaeter nachgeladen wurde oder ein Klick ins Leere ging —, liest
- * der Screenreader das Fenster von oben vor. Diese eine Stelle haelt die Regel
- * fuer ALLE Wege ein, statt sie an jedem Einzelfall nachzubessern.
- */
-function registriereFokuswache() {
-  document.addEventListener('focusout', () => {
-    setTimeout(() => {
-      if (document.querySelector('dialog[open]')) return;
-      const el = document.activeElement;
-      // Der Parkplatz ist gewollt: dort wartet der Fokus waehrend eines
-      // Neuaufbaus, der Bildschirm setzt ihn gleich selbst weiter.
-      if (el && el.id === 'fokus-parkplatz') return;
-      if (el && el !== document.body && el !== document.documentElement) return;
-      if (navigation.imPanel()) return;
-      if (navigation.zurueckInsPanel(false)) diag('Fokuswache: Fokus lag im Nichts, zurueck in den Bildschirm.');
-    }, 150);
-  });
 }
 
 // --- Tabulator im Hauptmenü: zwischen Menü und Kopfzeile wechseln ---

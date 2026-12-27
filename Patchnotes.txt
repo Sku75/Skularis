@@ -4,6 +4,38 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.62, 27. Dezember 2026
+
+
+Die Ansagen sind auf den bewährten Stand zurückgebaut
+
+Beim Drücken von Enter oder der Rücktaste kam die Ansage "Zum Hauptmenü", und
+seit der letzten Version zusätzlich die Ansage "leer". Beides ist jetzt weg, und
+zwar nicht durch einen weiteren Kniff, sondern durch das Entfernen aller Kniffe.
+
+Der Versionsverlauf zeigt klar, woher es kam. Bis Version 1.55 sagte Skularis an,
+indem der Fokus auf eine Zeile sprang und der Screenreader diese Zeile selbst
+las. Dieser Weg hat über fünfzig Versionen lang nicht ein einziges Mal
+ausgesetzt. Der Audio-Block ist die einzige Stelle im ganzen Programm, die etwas
+ansagt, ohne den Fokus zu bewegen: die Tasten des Nummernblocks wirken überall,
+der Fokus bleibt stehen. Für diesen einen Sonderfall entstanden ab 1.56 immer
+neue Hilfskonstruktionen an der Ansage-Region und am Fokus, und in 1.61 wurde die
+letzte davon zum Hauptweg für alle Ansagen des Programms gemacht. Genau daran ist
+es zerbrochen: jeder dieser Griffe fasst das an, woran sich der Screenreader
+orientiert.
+
+Entfernt wurden deshalb: das Ausleihen des Namens am fokussierten Element, der
+Parkplatz für den Fokus, das Neu-Einhängen der Ansage-Regionen beim
+Fensterwechsel, die Fokuswache und der Mitschnitt der Ansagen. Der Audio-Block
+selbst bleibt vollständig erhalten und sagt jetzt über denselben Weg an wie jeder
+andere Teil des Programms.
+
+Damit ist ein Punkt noch offen: die Ansagen des Audio-Blocks, die Tooltips mit
+Umschalt und Pfeil runter und die Würfelergebnisse können weiterhin einmal
+ausbleiben. Dieses Problem ist auf seinen Ursprung zurückgeschnitten und wird
+getrennt gelöst, ohne den Rest des Programms noch einmal anzufassen.
+
+
 Version 1.61, 27. Dezember 2026
 
 

@@ -6,7 +6,6 @@
  */
 
 import * as einstellungen from './daten/einstellungen.js';
-import { diag } from './core/diag.js';
 
 let _an = true;
 let _gesperrt = false;
@@ -80,111 +79,17 @@ let _wechsel = false;
 let _letzterText = '';
 let _letzteZeit = -100000;
 const DUBLETTE_MS = 150;
-const _pending = {};
-const REGIONEN = ['sr-live', 'sr-polite', 'sr-status'];
-// Die Ansage wird NICHT mehr ueber requestAnimationFrame geschrieben. Der
-// Zeichentakt steht, solange das Fenster verdeckt oder minimiert ist, und eine
-// spaeter nachgeholte Bildfolge konnte die Ansage des naechsten Tastendrucks
-// wieder abraeumen. Jetzt schreibt allein eine kurze Uhr; mehrere Ansagen im
-// selben Augenblick fasst sie weiterhin zu einer zusammen, die letzte gewinnt.
+const _pendingRaf = {};
+// Notbremse, falls der Bildaufbau steht: requestAnimationFrame feuert NICHT,
+// solange das Fenster verdeckt oder minimiert ist (Chromium drosselt dann den
+// Zeichentakt). Frueher blieb die Ansage in genau dem Fall ewig haengen und
+// NVDA sagte gar nichts mehr, obwohl das Programm arbeitete. Jetzt laeuft
+// parallel eine Uhr; wer zuerst kommt, schreibt den Text, der andere wird
+// abgeraeumt.
 const NOTBREMSE_MS = 60;
-// Mitschnitt der Ansagen in skularis-diagnose.log. Steht hier EIN Schalter,
-// damit er nach geklaertem Fehler mit einer Zeile wieder verschwindet.
-const DIAG_AN = true;
-
-/**
- * Den Text in die Region schreiben — schlicht als Textinhalt.
- *
- * In 1.56 stand hier ein frisch eingehaengter Kindknoten, als Versuch gegen die
- * stumm gewordenen Ansagen. Geholfen hat er nicht (die Ursache lag nicht hier,
- * siehe sprache.sageAmFokus), gestoert hat er dagegen: Bei jedem
- * Bildschirmwechsel wird der Titel angesagt, und waehrend der kurzen Zeit, in
- * der der Fokus nach dem Neuaufbau noch auf dem Dokument steht, hat NVDA wegen
- * der geaenderten Knoten seine Ansicht neu aufgebaut und von oben vorgelesen —
- * man hoerte bei Eingabetaste und Ruecktaste staendig "Zum Hauptmenue", den
- * ersten Knopf der Kopfzeile. Deshalb wieder der ruhige Weg: nur Text tauschen.
- */
-function schreibeInRegion(elId, text) {
-  const el = document.getElementById(elId);
-  if (!el) { diag(`Ansage ${elId} FEHLT im Dokument: "${text}"`); return; }
-  el.textContent = text;
-  // Mitschnitt, bis der Hänger der Ansagen geklaert ist (26.12.2026): Wir sehen
-  // damit, ob der Text wirklich in die Region geschrieben wurde und wie der
-  // Fokus stand, als der Screenreader geschwiegen hat.
-  if (DIAG_AN) {
-    const a = document.activeElement;
-    const wer = a ? (a.tagName + (a.id ? '#' + a.id : '') + (a.className ? '.' + String(a.className).split(' ')[0] : '')) : 'nichts';
-    diag(`Ansage ${elId} "${text.trim()}" | Dokument hat Fokus: ${document.hasFocus()} | sichtbar: ${!document.hidden} | Fokus auf: ${wer} | in der Region: ${el.textContent.trim().length > 0}`);
-  }
-}
-
-/**
- * Die drei Regionen leeren, wenn das Fenster zurueckkommt (app.js). Der
- * Knotentausch von 1.56 ist hier raus: Er hat die stumm gewordenen Ansagen nicht
- * geheilt und dafuer den Screenreader zum Vorlesen der Kopfzeile verleitet.
- */
-export function regionenErneuern() {
-  for (const id of REGIONEN) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = '';
-    if (_pending[id]) { clearTimeout(_pending[id]); _pending[id] = 0; }
-  }
-  _letzterText = '';
-  _letzteZeit = -100000;
-}
-
-/**
- * Steht der Fokus auf einem Element, ueber das angesagt werden KANN?
- * Textfelder scheiden aus (dort wuerde der Name die Eingabe ueberdecken), ein
- * offener Dialog ebenso, und der Parkplatz waehrend eines Neuaufbaus auch.
- * @returns {Element|null}
- */
-function fokusTauglich() {
-  const el = document.activeElement;
-  if (!el || el === document.body || el === document.documentElement) return null;
-  if (el.id === 'fokus-parkplatz') return null;
-  const tag = el.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return null;
-  if (el.isContentEditable === true) return null;
-  if (document.querySelector('dialog[open]')) return null;
-  return el;
-}
-
-/**
- * Den Text ueber den FOKUS ansagen: Das Element bekommt ihn kurz als Namen und
- * wird neu angesprungen. Danach steht sein echter Name wieder da.
- * @returns {boolean} ob es geklappt hat
- */
-function ueberFokus(el, fertig) {
-  // Steht noch ein alter Name zum Zuruecksetzen an, erst den erledigen.
-  if (_fokusZurueck && _fokusZurueck.el !== el) { clearTimeout(_fokusTimer); echteNamenZurueck(); }
-  if (!_fokusZurueck) {
-    _fokusZurueck = {
-      el,
-      label: el.getAttribute('aria-label'),
-      rolle: el.getAttribute('aria-roledescription'),
-      ansage: fertig,
-    };
-  }
-  el.setAttribute('aria-label', fertig);
-  el.setAttribute('aria-roledescription', ' ');
-  _fokusZurueck.ansage = fertig;
-  try { el.blur(); el.focus(); } catch { /* egal */ }
-  // Hat das Anspringen nicht geklappt (Element inzwischen entfernt, verdeckt
-  // oder abgeschaltet), steht der Fokus jetzt im Nichts — und dann liest der
-  // Screenreader das Fenster von oben vor. Also sofort zurueckholen.
-  if (document.activeElement !== el) {
-    try { navigationZurueck(); } catch { /* egal */ }
-    return false;
-  }
-  if (DIAG_AN) diag(`Ansage ueber FOKUS "${fertig}" | Element: ${el.tagName}${el.id ? '#' + el.id : ''}`);
-  clearTimeout(_fokusTimer);
-  _fokusTimer = setTimeout(echteNamenZurueck, FOKUS_ZURUECK_MS);
-  return true;
-}
-
 function ansagen(elId, text) {
-  if (!document.getElementById(elId)) return;
+  const el = document.getElementById(elId);
+  if (!el) return;
   // Dublette verschlucken: Beim Anspringen eines Elements sagen oft zwei Wege
   // denselben Text fast gleichzeitig an (Pfeil-Ansage plus Fokus-Ansage, teils
   // in verschiedenen Regionen). Innerhalb eines kurzen Fensters nur einmal
@@ -195,31 +100,21 @@ function ansagen(elId, text) {
   _letzteZeit = jetzt;
   _wechsel = !_wechsel;
   const marker = _wechsel ? ' ' : '';
-  // Mehrere Ansagen im SELBEN Augenblick (Bildschirm-Titel + onShow-Ansage +
+  el.textContent = '';
+  // Mehrere Ansagen im SELBEN Frame (Bildschirm-Titel + onShow-Ansage +
   // Aktions-Rueckmeldung nach screen.refresh) zu EINER zusammenfassen: die letzte
   // gewinnt. So liest NVDA beim Oeffnen/Auffrischen nicht Titel UND Ansage getrennt.
-  if (_pending[elId]) clearTimeout(_pending[elId]);
-  _pending[elId] = setTimeout(() => {
-    _pending[elId] = 0;
-    // HAUPTWEG FOKUS, RUECKFALL REGION.
-    //
-    // Die Live-Region ist in dieser Umgebung nicht verlaesslich: Am 26. und
-    // 27.12.2026 hat der Mitschnitt gezeigt, dass der Text nachweislich in der
-    // Region steht (Fenster im Vordergrund, Dokument mit Fokus) und der
-    // Screenreader trotzdem schweigt, sobald zwischendurch andere Programme
-    // benutzt wurden. Betroffen ist ALLES, was ohne Fokuswechsel angesagt wird:
-    // Tooltips (Umschalt Pfeil runter), Wurfergebnisse nach dem Wuerfelgeraeusch,
-    // der Audio-Block. Im Menue faellt es nicht auf, weil dort das angesprungene
-    // Element gelesen wird — und genau dieser Weg lief ohne einen Aussetzer.
-    //
-    // Deshalb geht jede dringende Ansage ueber den Fokus, wenn der Fokus auf
-    // einem brauchbaren Element steht. Beim Oeffnen eines Bildschirms steht er
-    // auf dem Parkplatz (Neuaufbau laeuft) — dort greift wie bisher die Region,
-    // die Reihenfolge Titel-dann-Punkt bleibt also unveraendert.
-    const el = fokusTauglich();
-    if (el && ueberFokus(el, text)) return;
-    schreibeInRegion(elId, text + marker);
-  }, NOTBREMSE_MS);
+  const offen = _pendingRaf[elId];
+  if (offen) { cancelAnimationFrame(offen.raf); clearTimeout(offen.uhr); }
+  const schreibe = () => {
+    const p = _pendingRaf[elId];
+    if (!p) return;
+    cancelAnimationFrame(p.raf);
+    clearTimeout(p.uhr);
+    _pendingRaf[elId] = 0;
+    el.textContent = text + marker;
+  };
+  _pendingRaf[elId] = { raf: requestAnimationFrame(schreibe), uhr: setTimeout(schreibe, NOTBREMSE_MS) };
 }
 
 /**
@@ -244,62 +139,27 @@ export function sage(text) {
   ansagen('sr-live', text);
 }
 
-// Fuer die Fokus-Ansage gemerkte echte Namen, damit sie sicher zurueckkommen.
-let _fokusTimer = null;
-let _fokusZurueck = null;
-const FOKUS_ZURUECK_MS = 2500;
-
-function echteNamenZurueck() {
-  const z = _fokusZurueck;
-  _fokusZurueck = null;
-  if (!z) return;
-  try {
-    // Nur zuruecksetzen, solange noch UNSERE Ansage als Name dort steht. Hat das
-    // Element zwischendurch einen neuen, richtigen Namen bekommen (etwa durch
-    // benenneFuerFokus beim Anspringen einer Zeile), wuerde das Zuruecksetzen
-    // einen veralteten Namen einsetzen — dann bleibt der neue stehen.
-    if (z.ansage != null && z.el.getAttribute('aria-label') !== z.ansage) return;
-    if (z.label === null) z.el.removeAttribute('aria-label'); else z.el.setAttribute('aria-label', z.label);
-    if (z.rolle === null) z.el.removeAttribute('aria-roledescription'); else z.el.setAttribute('aria-roledescription', z.rolle);
-  } catch { /* Element kann inzwischen weg sein */ }
-}
-
 /**
- * Ansage ueber den FOKUS statt ueber die aria-live-Region.
+ * Ansage des Audio-Blocks.
  *
- * Warum: Die Live-Region ist in dieser Umgebung nicht verlaesslich. Am
- * 26. und 27.12.2026 hat der Mitschnitt gezeigt, dass Skularis den Text
- * nachweislich in die Region schreibt (Fenster im Vordergrund, Dokument mit
- * Fokus, Text in der Region) und der Screenreader trotzdem schweigt, sobald
- * zwischendurch andere Programme benutzt wurden. Was dagegen den ganzen Abend
- * ohne Aussetzer lief: Jedes angesprungene Element wird vorgelesen.
+ * Der Audio-Block ist die einzige Stelle in Skularis, die etwas ansagt, OHNE den
+ * Fokus zu bewegen: die Tasten des Nummernblocks wirken ueberall, der Fokus
+ * bleibt dabei stehen, wo der Nutzer gerade ist. Fuer diesen einen Sonderfall
+ * wurde in 1.56 bis 1.61 eine eigene Mechanik gebaut (frische Knoten in der
+ * Region, Regionen beim Fensterwechsel neu einhaengen, Ansage durch Ausleihen
+ * des Namens am fokussierten Element mit blur/focus). Die Mechanik wurde in 1.61
+ * zum Hauptweg fuer ALLE Ansagen des Programms gemacht — und genau daran ist es
+ * zerbrochen: jeder dieser Griffe fasst das an, woran der Screenreader sich
+ * orientiert, und erzeugte Fremdansagen ("Zum Hauptmenue", "leer").
  *
- * Deshalb bekommt das gerade fokussierte Element den Ansagetext kurz als Namen
- * und wird neu angesprungen. Der Fokus bleibt also, wo er ist — Eingabetaste,
- * Pfeile und Escape wirken unveraendert weiter —, nur der Name ist fuer einen
- * Moment die Ansage. Danach steht der echte Name wieder da. Das Rollenwort
- * ("Schalter") wird in dieser Zeit unterdrueckt, damit die Ansage sauber bleibt.
- *
- * Ohne brauchbares Element (Textfeld, offener Dialog, Fokus auf dem Dokument)
- * geht die Ansage den gewohnten Weg ueber die Region.
- *
- * @returns {boolean} true, wenn ueber den Fokus angesagt wurde
+ * Seit 1.62 ist das alles wieder draussen. Der Audio-Block sagt wie jeder andere
+ * Teil des Programms ueber die Region an. Damit ist der Sonderfall nicht geloest,
+ * sondern nur wieder eingegrenzt: seine Ansagen koennen weiterhin einmal
+ * ausbleiben. Die Loesung dafuer wird getrennt entschieden und darf den Rest des
+ * Programms nicht mehr anfassen.
  */
-function navigationZurueck() {
-  // navigation.js importiert sprache.js — deshalb hier spaet und lose laden.
-  import('./navigation.js').then(m => m.zurueckInsPanel(false)).catch(() => { /* egal */ });
-}
-
 export function sageAmFokus(text) {
-  if (!_an || !text) return false;
-  const el = fokusTauglich();
-  if (!el) { sage(text); return false; }
-  const fertig = _aufbereiten(text);
-  const jetzt = (typeof performance !== 'undefined' ? performance.now() : 0);
-  if (fertig === _letzterText && (jetzt - _letzteZeit) < DUBLETTE_MS) return true;
-  _letzterText = fertig;
-  _letzteZeit = jetzt;
-  return ueberFokus(el, fertig);
+  sage(text);
 }
 
 /**

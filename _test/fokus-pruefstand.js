@@ -39,30 +39,34 @@ const WALKER = `(async () => {
   const verstoesse = [];
 
   const panel = () => document.querySelector('.screen');
-  const parkplatz = document.getElementById('fokus-parkplatz');
 
-  /** 'drin' | 'geparkt' | 'nichts' */
+  /** 'drin' | 'nichts' */
   const lage = () => {
     if (document.querySelector('dialog[open]')) return 'drin';
     const el = document.activeElement;
-    if (el && parkplatz && el === parkplatz) return 'geparkt';
     if (!el || el === document.body || el === document.documentElement) return 'nichts';
     const p = panel();
     return (p && p.contains(el)) ? 'drin' : 'nichts';
   };
 
   const miss = async (was, dauer = 900) => {
-    let nichts = 0, nichtsMax = 0, parkt = 0, parktMax = 0;
+    let nichts = 0, nichtsMax = 0;
     for (let t = 0; t < dauer; t += 25) {
       await warte(25);
-      const l = lage();
-      if (l === 'nichts') { nichts += 25; if (nichts > nichtsMax) nichtsMax = nichts; } else nichts = 0;
-      if (l === 'geparkt') { parkt += 25; if (parkt > parktMax) parktMax = parkt; } else parkt = 0;
+      if (lage() === 'nichts') { nichts += 25; if (nichts > nichtsMax) nichtsMax = nichts; } else nichts = 0;
     }
-    const zeile = was + ': im Nichts ' + nichtsMax + ' ms, geparkt ' + parktMax + ' ms';
+    const zeile = was + ': im Nichts ' + nichtsMax + ' ms';
     bericht.push(zeile);
+    // Beim Neuaufbau eines Bildschirms liegt der Fokus kurz im Nichts, bis
+    // screen.js ihn setzt (seit 0.08 so, rund 80 ms). Das ist eingeplant. Erst
+    // deutlich darueber liegt ein echter Fehler.
+    //
+    // WICHTIG, damit diese Zahlen nicht wieder ueberschaetzt werden: Dieser
+    // Pruefstand misst NUR, wo der Fokus steht. Er kann nicht hoeren, ob der
+    // Screenreader etwas gesagt hat, und schon gar nicht, ob er etwas Falsches
+    // gesagt hat. "ALLES OK" heisst hier ausschliesslich: der Fokus war nie
+    // laenger als erlaubt im Nichts. Ueber die Ansagen sagt es nichts aus.
     if (nichtsMax >= 120) verstoesse.push('FOKUS IM NICHTS — ' + zeile);
-    else if (parktMax >= 500) verstoesse.push('FOKUS BLEIBT GEPARKT — ' + zeile);
     return zeile;
   };
 

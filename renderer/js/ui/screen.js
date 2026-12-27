@@ -190,16 +190,6 @@ function _render({ sound, restore, fokusSelector }) {
   const screen = current();
   if (!screen || !_container) return;
 
-  // Fokus auf den Parkplatz, SOLANGE neu aufgebaut wird. Sonst steht der Fokus
-  // vom Leeren bis zum Setzen (unten, nach der Titelansage) im Nichts, und der
-  // Screenreader liest in dieser Luecke das Fenster von oben vor. Bei schweren
-  // Bildschirmen (Abenteuer laden, Audio-Bereich) dauert der Aufbau laenger, dort
-  // fiel es auf. Der Parkplatz ist leer und namenlos: nichts zu lesen.
-  const parkplatz = document.getElementById('fokus-parkplatz');
-  if (parkplatz && !document.querySelector('dialog[open]')) {
-    try { parkplatz.focus({ preventScroll: true }); } catch { /* egal */ }
-  }
-
   _container.innerHTML = '';
   const el = screen.build();
   el.classList.add('screen');
@@ -242,8 +232,6 @@ function _render({ sound, restore, fokusSelector }) {
   if (_fokusTimer) clearTimeout(_fokusTimer);
   _fokusTimer = setTimeout(() => {
     _fokusTimer = null;
-    // Hat sich in der Zwischenzeit ein Dialog geoeffnet, gehoert ihm der Fokus.
-    if (document.querySelector('dialog[open]')) return;
     _setzeFokus(ziel);
   }, 80);
 }
