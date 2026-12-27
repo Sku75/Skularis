@@ -93,21 +93,21 @@ const NOTBREMSE_MS = 60;
 const DIAG_AN = true;
 
 /**
- * Den Text als FRISCHEN Knoten in die Region haengen, statt nur ihren Text zu
- * tauschen. Grund: Nach einem Wechsel in den Hintergrund und zurueck hat NVDA
- * eine unveraenderte Region teilweise nicht mehr beachtet — dann kam gar keine
- * Ansage mehr, obwohl das Programm arbeitete (aufgefallen am 26.12.2026 beim
- * Audio-Block, der als Einziger ohne Fokuswechsel ansagt; im Menue liest NVDA
- * das fokussierte Element selbst und es fiel deshalb nicht auf). Ein neu
- * eingefuegter Knoten ist fuer aria-live eine Ergaenzung und wird gelesen.
+ * Den Text in die Region schreiben — schlicht als Textinhalt.
+ *
+ * In 1.56 stand hier ein frisch eingehaengter Kindknoten, als Versuch gegen die
+ * stumm gewordenen Ansagen. Geholfen hat er nicht (die Ursache lag nicht hier,
+ * siehe sprache.sageAmFokus), gestoert hat er dagegen: Bei jedem
+ * Bildschirmwechsel wird der Titel angesagt, und waehrend der kurzen Zeit, in
+ * der der Fokus nach dem Neuaufbau noch auf dem Dokument steht, hat NVDA wegen
+ * der geaenderten Knoten seine Ansicht neu aufgebaut und von oben vorgelesen —
+ * man hoerte bei Eingabetaste und Ruecktaste staendig "Zum Hauptmenue", den
+ * ersten Knopf der Kopfzeile. Deshalb wieder der ruhige Weg: nur Text tauschen.
  */
 function schreibeInRegion(elId, text) {
   const el = document.getElementById(elId);
   if (!el) { diag(`Ansage ${elId} FEHLT im Dokument: "${text}"`); return; }
-  while (el.firstChild) el.removeChild(el.firstChild);
-  const zeile = document.createElement('div');
-  zeile.textContent = text;
-  el.appendChild(zeile);
+  el.textContent = text;
   // Mitschnitt, bis der Hänger der Ansagen geklaert ist (26.12.2026): Wir sehen
   // damit, ob der Text wirklich in die Region geschrieben wurde und wie der
   // Fokus stand, als der Screenreader geschwiegen hat.
@@ -119,18 +119,14 @@ function schreibeInRegion(elId, text) {
 }
 
 /**
- * Die drei Regionen gegen frische, leere Kopien tauschen. Nach einem Wechsel in
- * den Hintergrund meldet Chromium die alten Knoten dem Screenreader mitunter
- * nicht mehr; ein neu eingehaengtes Element wird wieder sauber beachtet. Wird
- * beim Zurueckholen des Fensters gerufen (app.js).
+ * Die drei Regionen leeren, wenn das Fenster zurueckkommt (app.js). Der
+ * Knotentausch von 1.56 ist hier raus: Er hat die stumm gewordenen Ansagen nicht
+ * geheilt und dafuer den Screenreader zum Vorlesen der Kopfzeile verleitet.
  */
 export function regionenErneuern() {
-  if (DIAG_AN) diag('Ansage-Regionen frisch eingehaengt (Fenster zurueck).');
   for (const id of REGIONEN) {
-    const alt = document.getElementById(id);
-    if (!alt || !alt.parentNode) continue;
-    const frisch = alt.cloneNode(false);
-    alt.parentNode.replaceChild(frisch, alt);
+    const el = document.getElementById(id);
+    if (el) el.textContent = '';
     if (_pending[id]) { clearTimeout(_pending[id]); _pending[id] = 0; }
   }
   _letzterText = '';

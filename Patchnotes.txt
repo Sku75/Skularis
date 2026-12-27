@@ -4,6 +4,28 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.60, 27. Dezember 2026
+
+
+"Zum Hauptmenü" bei Eingabetaste und Rücktaste ist wieder weg
+
+Seit 1.56 kam bei jedem Öffnen und jedem Schritt zurück die Ansage "Zum
+Hauptmenü" dazwischen. Das ist der erste Knopf der Kopfzeile, und er wurde
+vorgelesen, weil der Screenreader das Fenster von oben gelesen hat.
+
+Ursache war mein eigener Versuch aus 1.56 gegen die stummen Ansagen: Die
+Ansage-Region bekam ihren Text seither als frisch eingehängten Knoten statt
+als schlichten Textinhalt. Jeder Bildschirmwechsel sagt den Titel an, und in
+dem kurzen Moment, in dem der Fokus nach dem Neuaufbau noch auf dem Dokument
+steht, hat der Screenreader wegen der geänderten Knoten seine Ansicht neu
+aufgebaut und von oben angefangen. Geholfen hat der Versuch ohnehin nicht, die
+Ursache der stummen Ansagen lag woanders.
+
+Jetzt wird wieder nur der Text getauscht, so wie bis 1.55. Die Ansagen des
+Audio-Blocks brauchen die Region seit 1.59 nicht mehr, sie gehen über den
+Fokus.
+
+
 Version 1.59, 27. Dezember 2026
 
 
