@@ -67,7 +67,17 @@ ipcMain.handle('skularis:diag-log', (_event, data) => {
     const { getBasisPfad } = require('./main');
     const zeit = new Date().toLocaleTimeString('de-DE');
     const zeile = `[${zeit}] ${(data && data.text) ? String(data.text) : ''}\n`;
-    fs.appendFileSync(path.join(getBasisPfad(), 'skularis-diagnose.log'), zeile, 'utf-8');
+    const datei = path.join(getBasisPfad(), 'skularis-diagnose.log');
+    // Der Mitschnitt darf nicht unbegrenzt wachsen: ueber 1 MB bleibt die
+    // juengere Haelfte stehen, der Rest faellt weg.
+    try {
+      const stat = fs.statSync(datei);
+      if (stat.size > 1024 * 1024) {
+        const alt = fs.readFileSync(datei, 'utf-8');
+        fs.writeFileSync(datei, alt.slice(Math.floor(alt.length / 2)), 'utf-8');
+      }
+    } catch { /* Datei gibt es noch nicht */ }
+    fs.appendFileSync(datei, zeile, 'utf-8');
   } catch (e) { /* Diagnose darf nie stoeren */ }
   return true;
 });

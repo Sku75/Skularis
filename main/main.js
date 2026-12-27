@@ -5,11 +5,14 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron')
 const path = require('path');
 const fs = require('fs');
 
-const VERSION = 'Skularis 1.60';
+const VERSION = 'Skularis 1.61';
 let mainWindow = null;
 
 // Single Instance Lock
-const gotLock = app.requestSingleInstanceLock();
+// Der Fokus-Pruefstand laeuft bewusst NEBEN einer offenen Skularis-Sitzung: Sonst
+// wuerde er sich selbst beenden und dabei das laufende Fenster des Nutzers nach
+// vorn holen. Nur mit dem Pruefstand-Schalter wird die Sperre uebergangen.
+const gotLock = process.argv.includes('--fokus-pruefstand') ? true : app.requestSingleInstanceLock();
 if (!gotLock) { app.quit(); }
 else {
   app.on('second-instance', (_event, argv) => {
@@ -261,6 +264,13 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    // Fokus-Pruefstand (_test/fokus-pruefstand.js): Das Fenster bleibt UNSICHTBAR
+    // und kommt nicht nach vorn, damit die Pruefung niemanden stoert.
+    if (process.argv.includes('--fokus-pruefstand')) {
+      try { require('../_test/fokus-pruefstand.js').starte(mainWindow, app); }
+      catch (e) { console.error('Pruefstand fehlt:', e.message); app.exit(2); }
+      return;
+    }
     holeNachVorne();
   });
 
@@ -276,6 +286,13 @@ function createWindow() {
 require('./ipc-handlers');
 
 app.whenReady().then(() => {
+  // Barrierefreiheits-Baum DAUERHAFT an. Chromium schaltet ihn sonst nach
+  // eigenem Ermessen zu und ab (je nachdem, ob ein Screenreader erkannt wird und
+  // ob das Fenster vorn ist). Genau das passt zum beobachteten Bild: Ansagen
+  // ohne Fokuswechsel verstummen, nachdem andere Programme benutzt wurden,
+  // waehrend angesprungene Elemente weiter gelesen werden.
+  try { app.setAccessibilitySupportEnabled(true); } catch { /* nicht auf jeder Plattform */ }
+
   migriereNutzerdaten();
   migriereMeisterStruktur();
   ensureMeisterOrdner();
@@ -288,6 +305,12 @@ app.whenReady().then(() => {
       mainWindow.webContents.send('skularis:datei-von-cli', { pfad: xmlFile });
     });
   }
+});
+
+// Nach jedem Zurueckholen des Fensters erneut sicherstellen, dass der
+// Barrierefreiheits-Baum an ist.
+app.on('browser-window-focus', () => {
+  try { app.setAccessibilitySupportEnabled(true); } catch { /* egal */ }
 });
 
 app.on('window-all-closed', () => { app.quit(); });

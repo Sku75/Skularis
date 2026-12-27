@@ -75,6 +75,7 @@ async function init() {
   registriereEscape();
   registriereFokusWaechter();
   registriereTabKopfzeile();
+  registriereFokuswache();
   registriereAudioTaste();
   registriereAnwendungsLautstaerke();
   registriereQuit();
@@ -132,6 +133,28 @@ function registriereFokusWaechter() {
     el.blur();
     el.focus();
   }, 60));
+}
+
+/**
+ * Fokuswache: Der Fokus gehoert IMMER in den offenen Bildschirm (oder in einen
+ * offenen Dialog). Landet er im Nichts — weil ein Element verschwand, ein
+ * Bildschirm spaeter nachgeladen wurde oder ein Klick ins Leere ging —, liest
+ * der Screenreader das Fenster von oben vor. Diese eine Stelle haelt die Regel
+ * fuer ALLE Wege ein, statt sie an jedem Einzelfall nachzubessern.
+ */
+function registriereFokuswache() {
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (document.querySelector('dialog[open]')) return;
+      const el = document.activeElement;
+      // Der Parkplatz ist gewollt: dort wartet der Fokus waehrend eines
+      // Neuaufbaus, der Bildschirm setzt ihn gleich selbst weiter.
+      if (el && el.id === 'fokus-parkplatz') return;
+      if (el && el !== document.body && el !== document.documentElement) return;
+      if (navigation.imPanel()) return;
+      if (navigation.zurueckInsPanel(false)) diag('Fokuswache: Fokus lag im Nichts, zurueck in den Bildschirm.');
+    }, 150);
+  });
 }
 
 // --- Tabulator im Hauptmenü: zwischen Menü und Kopfzeile wechseln ---

@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "name": "Himmelwärts",
+  "spieltag": 1,
+  "charakterName": "Bodo Bullig",
+  "charakterPfad": "C:\\SkuAIBubble\\02 Datenbank\\Projekte Ideen Sammelordner\\Projekt Skularis\\Skularis 0.01\\Charakter-Dateien\\Bodo Bullig.xml",
+  "charakter": {
+    "name": "Bodo Bullig",
+    "spezies": "Mensch",
+    "heimat": "Bornland",
+    "finanzen": 2,
+    "status": 2,
+    "kurzbeschreibung": "",
+    "schipBonus": 0,
+    "attribute": {
+      "KO": 3,
+      "MU": 4,
+      "GE": 2,
+      "KK": 3,
+      "IN": 4,
+      "KL": 5,
+      "CH": 4,
+      "FF": 3
+    },
+    "vorteile": [
+      "Zauberer I",
+      "Zauberer II",
+      "Zauberer III",
+      "Tradition der Gildenmagier I",
+      "Privilegien (Gildenmagier)"
+    ],
+    "fertigkeiten": {
+      "Handgemenge": {
+        "wert": 3,
+        "talente": []
+      },
+      "Hiebwaffen": {
+        "wert": 3,
+        "talente": []
+      },
+      "Klingenwaffen": {
+        "wert": 3,
+        "talente": []
+      },
+      "Stangenwaffen": {
+        "wert": 0,
+        "talente": []
+      },
+      "Schusswaffen": {
+        "wert": 0,
+        "talente": []
+      },
+      "Wurfwaffen": {
+        "wert": 0,
+        "talente": []
+      },
+      "Athletik": {
+        "wert": 3,
+        "talente": []
+      },
+      "Heimlichkeit": {
+        "wert": 3,
+        "talente": []
+      },
+      "Selbstbeherrschung": {
+        "wert": 4,
+        "talente": []
+      },
+      "Wahrnehmung": {
+        "wert": 4,
+        "talente": [
+          "Menschenkenntnis"
+        ]
+      },
+      "Autorität": {
+        "wert": 2,
+        "talente": []
+      },
+      "Beeinflussung": {
+        "wert": 3,
+        "talente": [
+          "Überreden"
+        ]
+      },
+      "Gebräuche": {
+        "wert": 2,
+        "talente": [
+          "Gebräuche: Mittelreich",
+          "Gebräuche: Bornland"
+        ]
+      },
+      "Derekunde": {
+        "wert": 2,
+        "talente": []
+      },
+      "Mythenkunde": {
+        "wert": 2,
+        "talente": []
+      },
+      "Magiekunde": {
+        "wert": 4,
+        "talente": []
+      },
+      "Überleben": {
+        "wert": 2,
+        "talente": []
+      },
+      "Verschlagenheit": {
+        "wert": 1,
+        "talente": []
+      },
+      "Alchemie": {
+        "wert": 0,
+        "talente": []
+      },
+      "Heilkunde": {
+        "wert": 2,
+        "talente": []
+      },
+      "Handwerk": {
+        "wert": 0,
+        "talente": []
+      }
+    },
+    "uebernatuerlich": {
+      "Antimagie": {
+        "wert": 0,
+        "talente": []
+      },
+      "Dämonisch": {
+        "wert": 0,
+        "talente": []
+      },
+      "Eigenschaften": {
+        "wert": 3,
+        "talente": [
+          "Corpofrigo Kälteschock"
+        ]
+      },
+      "Einfluss": {
+        "wert": 3,
+        "talente": [
+          "Erinnerung verlasse dich!",
+          "Bannbaladin"
+        ]
+      },
+      "Eis": {
+        "wert": 0,
+        "talente": []
+      },
+      "Erz": {
+        "wert": 0,
+        "talente": []
+      },
+      "Feuer": {
+        "wert": 0,
+        "talente": []
+      },
+      "Hellsicht": {
+        "wert": 3,
+        "talente": [
+          "Blick durch fremde Augen",
+          "Odem Arcanum"
+        ]
+      },
+      "Humus": {
+        "wert": 0,
+        "talente": []
+      },
+      "Illusion": {
+        "wert": 0,
+        "talente": []
+      },
+      "Kraft": {
+        "wert": 0,
+        "talente": [
+          "Bindung des Stabs"
+        ]
+      },
+      "Luft": {
+        "wert": 0,
+        "talente": []
+      },
+      "Temporal": {
+        "wert": 0,
+        "talente": []
+      },
+      "Umwelt": {
+        "wert": 0,
+        "talente": [
+          "Fortifex arkane Wand"
+        ]
+      },
+      "Verständigung": {
+        "wert": 0,
+        "talente": []
+      },
+      "Verwandlung": {
+        "wert": 0,
+        "talente": []
+      },
+      "Wasser": {
+        "wert": 0,
+        "talente": []
+      },
+      "Kugelzauber": {
+        "wert": 0,
+        "talente": []
+      },
+      "Schalenzauber": {
+        "wert": 0,
+        "talente": []
+      },
+      "Stabzauber": {
+        "wert": 0,
+        "talente": [
+          "Bindung des Stabs"
+        ]
+      }
+    },
+    "energien": {
+      "AsP": {
+        "gekauft": 0,
+        "basis": 24
+      },
+      "KaP": {
+        "gekauft": 0,
+        "basis": 0
+      }
+    },
+    "freieFertigkeiten": [
+      {
+        "name": "Sprache: Garethi",
+        "wert": 3
+      }
+    ],
+    "waffen": [],
+    "ruestungen": [],
+    "ausruestung": [],
+    "erfahrung": {
+      "gesamt": 2060,
+      "ausgegeben": 1943
+    },
+    "dateiname": null,
+    "rsMod": 0
+  },
+  "ressourcen": {
+    "Wunden": {
+      "aktuell": 2
+    },
+    "Erschoepfung": {
+      "aktuell": 0
+    },
+    "SchiP": {
+      "aktuell": 3,
+      "max": 4
+    },
+    "AsP": {
+      "aktuell": 24,
+      "max": 24
+    }
+  },
+  "inventar": {
+    "geldboerse": {
+      "dukaten": 1,
+      "silber": 9,
+      "kupfer": 2
+    },
+    "rucksack": [
+      "Holzbein",
+      "Holzbein"
+    ],
+    "guertel": []
+  },
+  "mitspieler": [],
+  "notizen": "das ist irre\ndas ist irre\ntestübrschrift\ndas geht ab",
+  "tagebuch": [
+    {
+      "spieltag": 1,
+      "text": "Es war viel los und wir hatten Spaß"
+    },
+    {
+      "spieltag": 1,
+      "text": "Wir hatten viel spaß und haen orks gehauen."
+    },
+    {
+      "spieltag": 1,
+      "text": "Da kam eine hexe"
+    },
+    {
+      "spieltag": 1,
+      "text": "Da kam eine Hexe und flog mit dem Besen davon"
+    },
+    {
+      "spieltag": 1,
+      "text": "noch ein eintrag"
+    },
+    {
+      "spieltag": 1,
+      "text": "noch ein eintrag"
+    }
+  ],
+  "protokoll": [
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:41:11",
+      "text": "Holzbein in Rucksack gelegt."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:41:04",
+      "text": "Holzbein in Rucksack gelegt."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:49",
+      "text": "Schicksalspunkte auf 3."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:44",
+      "text": "Wunden auf 2."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:44",
+      "text": "Wunden auf 3."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:39",
+      "text": "Wunden auf 4."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:37",
+      "text": "Wunden auf 3."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:36",
+      "text": "Wunden auf 2."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:35:36",
+      "text": "Wunden auf 1."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:33:25",
+      "text": "Wurf 3 W 20: 1, 1, 3, Summe 5."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:33:19",
+      "text": "Wurf 1 W 20: 20, Summe 20."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:33:05",
+      "text": "Wurf 1 W 6: 2, Summe 2."
+    },
+    {
+      "spieltag": 1,
+      "zeit": "9.7.2026, 23:32:47",
+      "text": "Abenteuer erstellt mit Charakter Bodo Bullig."
+    }
+  ],
+  "apGesamt": 0,
+  "_pfad": "C:\\SkuAIBubble\\02 Datenbank\\Projekte Ideen Sammelordner\\Projekt Skularis\\Skularis 0.01\\Abenteuer-Daten\\Himmelwärts.json"
+}

@@ -133,6 +133,56 @@ export function regionenErneuern() {
   _letzteZeit = -100000;
 }
 
+/**
+ * Steht der Fokus auf einem Element, ueber das angesagt werden KANN?
+ * Textfelder scheiden aus (dort wuerde der Name die Eingabe ueberdecken), ein
+ * offener Dialog ebenso, und der Parkplatz waehrend eines Neuaufbaus auch.
+ * @returns {Element|null}
+ */
+function fokusTauglich() {
+  const el = document.activeElement;
+  if (!el || el === document.body || el === document.documentElement) return null;
+  if (el.id === 'fokus-parkplatz') return null;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return null;
+  if (el.isContentEditable === true) return null;
+  if (document.querySelector('dialog[open]')) return null;
+  return el;
+}
+
+/**
+ * Den Text ueber den FOKUS ansagen: Das Element bekommt ihn kurz als Namen und
+ * wird neu angesprungen. Danach steht sein echter Name wieder da.
+ * @returns {boolean} ob es geklappt hat
+ */
+function ueberFokus(el, fertig) {
+  // Steht noch ein alter Name zum Zuruecksetzen an, erst den erledigen.
+  if (_fokusZurueck && _fokusZurueck.el !== el) { clearTimeout(_fokusTimer); echteNamenZurueck(); }
+  if (!_fokusZurueck) {
+    _fokusZurueck = {
+      el,
+      label: el.getAttribute('aria-label'),
+      rolle: el.getAttribute('aria-roledescription'),
+      ansage: fertig,
+    };
+  }
+  el.setAttribute('aria-label', fertig);
+  el.setAttribute('aria-roledescription', ' ');
+  _fokusZurueck.ansage = fertig;
+  try { el.blur(); el.focus(); } catch { /* egal */ }
+  // Hat das Anspringen nicht geklappt (Element inzwischen entfernt, verdeckt
+  // oder abgeschaltet), steht der Fokus jetzt im Nichts — und dann liest der
+  // Screenreader das Fenster von oben vor. Also sofort zurueckholen.
+  if (document.activeElement !== el) {
+    try { navigationZurueck(); } catch { /* egal */ }
+    return false;
+  }
+  if (DIAG_AN) diag(`Ansage ueber FOKUS "${fertig}" | Element: ${el.tagName}${el.id ? '#' + el.id : ''}`);
+  clearTimeout(_fokusTimer);
+  _fokusTimer = setTimeout(echteNamenZurueck, FOKUS_ZURUECK_MS);
+  return true;
+}
+
 function ansagen(elId, text) {
   if (!document.getElementById(elId)) return;
   // Dublette verschlucken: Beim Anspringen eines Elements sagen oft zwei Wege
@@ -151,6 +201,23 @@ function ansagen(elId, text) {
   if (_pending[elId]) clearTimeout(_pending[elId]);
   _pending[elId] = setTimeout(() => {
     _pending[elId] = 0;
+    // HAUPTWEG FOKUS, RUECKFALL REGION.
+    //
+    // Die Live-Region ist in dieser Umgebung nicht verlaesslich: Am 26. und
+    // 27.12.2026 hat der Mitschnitt gezeigt, dass der Text nachweislich in der
+    // Region steht (Fenster im Vordergrund, Dokument mit Fokus) und der
+    // Screenreader trotzdem schweigt, sobald zwischendurch andere Programme
+    // benutzt wurden. Betroffen ist ALLES, was ohne Fokuswechsel angesagt wird:
+    // Tooltips (Umschalt Pfeil runter), Wurfergebnisse nach dem Wuerfelgeraeusch,
+    // der Audio-Block. Im Menue faellt es nicht auf, weil dort das angesprungene
+    // Element gelesen wird — und genau dieser Weg lief ohne einen Aussetzer.
+    //
+    // Deshalb geht jede dringende Ansage ueber den Fokus, wenn der Fokus auf
+    // einem brauchbaren Element steht. Beim Oeffnen eines Bildschirms steht er
+    // auf dem Parkplatz (Neuaufbau laeuft) — dort greift wie bisher die Region,
+    // die Reihenfolge Titel-dann-Punkt bleibt also unveraendert.
+    const el = fokusTauglich();
+    if (el && ueberFokus(el, text)) return;
     schreibeInRegion(elId, text + marker);
   }, NOTBREMSE_MS);
 }
@@ -187,6 +254,11 @@ function echteNamenZurueck() {
   _fokusZurueck = null;
   if (!z) return;
   try {
+    // Nur zuruecksetzen, solange noch UNSERE Ansage als Name dort steht. Hat das
+    // Element zwischendurch einen neuen, richtigen Namen bekommen (etwa durch
+    // benenneFuerFokus beim Anspringen einer Zeile), wuerde das Zuruecksetzen
+    // einen veralteten Namen einsetzen — dann bleibt der neue stehen.
+    if (z.ansage != null && z.el.getAttribute('aria-label') !== z.ansage) return;
     if (z.label === null) z.el.removeAttribute('aria-label'); else z.el.setAttribute('aria-label', z.label);
     if (z.rolle === null) z.el.removeAttribute('aria-roledescription'); else z.el.setAttribute('aria-roledescription', z.rolle);
   } catch { /* Element kann inzwischen weg sein */ }
@@ -213,35 +285,21 @@ function echteNamenZurueck() {
  *
  * @returns {boolean} true, wenn ueber den Fokus angesagt wurde
  */
+function navigationZurueck() {
+  // navigation.js importiert sprache.js — deshalb hier spaet und lose laden.
+  import('./navigation.js').then(m => m.zurueckInsPanel(false)).catch(() => { /* egal */ });
+}
+
 export function sageAmFokus(text) {
   if (!_an || !text) return false;
-  const el = document.activeElement;
-  const tag = el && el.tagName;
-  const unbrauchbar = !el || el === document.body || el === document.documentElement
-    || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
-    || (el.isContentEditable === true) || document.querySelector('dialog[open]');
-  if (unbrauchbar) { sage(text); return false; }
+  const el = fokusTauglich();
+  if (!el) { sage(text); return false; }
   const fertig = _aufbereiten(text);
   const jetzt = (typeof performance !== 'undefined' ? performance.now() : 0);
   if (fertig === _letzterText && (jetzt - _letzteZeit) < DUBLETTE_MS) return true;
   _letzterText = fertig;
   _letzteZeit = jetzt;
-  // Steht noch ein alter Name zum Zuruecksetzen an, erst den erledigen.
-  if (_fokusZurueck && _fokusZurueck.el !== el) { clearTimeout(_fokusTimer); echteNamenZurueck(); }
-  if (!_fokusZurueck) {
-    _fokusZurueck = {
-      el,
-      label: el.getAttribute('aria-label'),
-      rolle: el.getAttribute('aria-roledescription'),
-    };
-  }
-  el.setAttribute('aria-label', fertig);
-  el.setAttribute('aria-roledescription', ' ');
-  try { el.blur(); el.focus(); } catch { /* egal */ }
-  if (DIAG_AN) diag(`Ansage am Fokus "${fertig}" | Element: ${tag}${el.className ? '.' + String(el.className).split(' ')[0] : ''}`);
-  clearTimeout(_fokusTimer);
-  _fokusTimer = setTimeout(echteNamenZurueck, FOKUS_ZURUECK_MS);
-  return true;
+  return ueberFokus(el, fertig);
 }
 
 /**

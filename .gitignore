@@ -20,3 +20,4 @@ Thumbs.db
 # Persönliche Abenteuer-Spielstände
 Abenteuer-Daten/*.json
 Abenteuer-Daten/*.tmp
+_test/fokus-bericht.txt

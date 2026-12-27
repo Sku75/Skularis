@@ -4,6 +4,55 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.61, 27. Dezember 2026
+
+
+Die Ansagen gehen jetzt über den Fokus, die Region ist nur noch Rückfall
+
+Stumm wurden nicht nur die Titel im Audio-Block, sondern alles, was ohne
+Fokuswechsel angesagt wird: die Tooltips mit Umschalt und Pfeil runter und die
+Würfelergebnisse nach dem Würfelgeräusch. Gemeinsam ist diesen Ansagen der Weg
+über die Ansage-Region. Der Mitschnitt zeigt, dass Skularis den Text dort
+nachweislich hinschreibt, während der Screenreader schweigt — und zwar, sobald
+zwischendurch andere Programme benutzt wurden.
+
+Deshalb nimmt jede dringende Ansage jetzt den Weg, der den ganzen Abend ohne
+einen Aussetzer lief: Das fokussierte Element trägt die Ansage für einen
+Moment als Namen und wird neu angesprungen. Der Fokus bleibt stehen, Pfeile,
+Eingabetaste und Escape wirken unverändert. Steht der Fokus in einem Textfeld,
+in einem Dialog oder gerade nirgends, bleibt es beim bisherigen Weg über die
+Region. Beim Öffnen eines Bildschirms ändert sich damit nichts: Dort kommt
+zuerst der Titel, dann der Punkt.
+
+Dazu bleibt der Barrierefreiheits-Baum des Fensters jetzt dauerhaft
+eingeschaltet. Bisher durfte Chromium ihn nach eigenem Ermessen zu- und
+abschalten, je nachdem ob es einen Screenreader erkennt und ob das Fenster vorn
+ist. Das passt genau zu dem, was zu hören war.
+
+
+Die Ansage der Kopfzeile beim Öffnen und Zurückgehen ist weg
+
+Beim Neuaufbau eines Bildschirms stand der Fokus kurz im Nichts: erst wird
+geleert, dann aufgebaut, dann gesetzt. In dieser Lücke liest der Screenreader
+das Fenster von oben vor, und oben sitzt der Knopf zum Hauptmenü. Bei schweren
+Bildschirmen dauert der Aufbau länger, deshalb traf es besonders das frisch
+geladene Abenteuer und den Audiobereich auf F12.
+
+Jetzt wartet der Fokus während des Aufbaus auf einem leeren, namenlosen
+Parkplatz, und eine Fokuswache holt ihn zurück in den Bildschirm, falls er
+irgendwo im Nichts landet. Diese eine Stelle gilt für alle Wege.
+
+
+Kleinigkeiten
+
+Der Diagnose-Mitschnitt wächst nicht mehr unbegrenzt: über einem Megabyte
+bleibt die jüngere Hälfte stehen.
+
+Neu im Werkzeugkasten: ein Fokus-Prüfstand, der die Anwendung in einem
+unsichtbaren Fenster durchläuft und bei jedem Schritt misst, ob der Fokus im
+Bildschirm steht und ob die Ansage ankommt.
+
+
 Version 1.60, 27. Dezember 2026
 
 
