@@ -89,7 +89,7 @@ export function block() {
       if (typeof vorhanden.schleife !== 'boolean') vorhanden.schleife = s.schleifeStd;
     }
   }
-  if (b.mischung !== 'musikFront') b.mischung = 'standard';
+  if (!MISCHUNGEN[b.mischung]) b.mischung = 'standard';
   // Bis 1.57 lief die Musik ab Werk in der Schleife. Das war falsch gewaehlt:
   // Ein Stueck soll ausklingen und die Spur dann stehen. Vorhandene Abenteuer
   // werden einmalig umgestellt; wer die Schleife will, schaltet sie mit dem
@@ -563,12 +563,36 @@ function sichereSpaeter() {
   _sichernTimer = setTimeout(() => { _sichernTimer = null; sichere(); }, 1500);
 }
 
-/** Wirksame Lautstaerke eines Titels: sein eigener Wert mal der Daempfung des
- *  Mischschemas (Musik Front nimmt Background um 70 Prozent zurueck). */
+// Mischschemata: Je Schema steht hier, wie stark die Spuren gedaempft werden.
+// 1 heisst volle Lautstaerke des Titels, 0.4 heisst 40 Prozent davon. Die Effekte
+// (sfx) stehen bewusst in keinem Schema: Ein Effekt soll immer voll durchkommen,
+// er ist ja der Akzent. Taste 0 schaltet der Reihe nach durch MISCH_FOLGE.
+//
+// Ein weiteres Schema ist eine Zeile hier und ein Eintrag in MISCH_FOLGE — sonst
+// nichts, weil effPegel() die Zahlen nachschlaegt statt sie abzufragen.
+const MISCHUNGEN = {
+  standard:   { name: 'Standard',    musik: 1,   background: 1   },
+  musikFront: { name: 'Musik Front', musik: 1,   background: 0.3 },
+  musikLeise: { name: 'Musik leise', musik: 0.4, background: 1   },
+};
+
+// Reihenfolge der Taste 0, vom Nutzer so festgelegt: aus Standard zuerst nach
+// Musik Front, dann Musik leise, dann zurueck auf Standard.
+const MISCH_FOLGE = ['standard', 'musikFront', 'musikLeise'];
+
+/** Das Mischschema des geoeffneten Abenteuers, notfalls Standard. */
+function mischung() {
+  const b = block();
+  const m = b && b.mischung;
+  return MISCHUNGEN[m] ? m : 'standard';
+}
+
+/** Wirksame Lautstaerke eines Titels: sein eigener Wert mal der Daempfung, die
+ *  das Mischschema fuer SEINE Spur vorsieht. */
 function effPegel(key, t) {
   const roh = (t && typeof t.lautstaerke === 'number') ? t.lautstaerke : 100;
-  const b = block();
-  const daempfung = (key === 'background' && b && b.mischung === 'musikFront') ? 0.3 : 1;
+  const m = MISCHUNGEN[mischung()];
+  const daempfung = (typeof m[key] === 'number') ? m[key] : 1;
   return Math.max(0.0001, (roh / 100) * daempfung);
 }
 
@@ -889,14 +913,19 @@ function wendePegelAn(key, dauer = 0.3) {
   rampe(s.gain.gain, effPegel(key, t), dauer);
 }
 
-/** Mischschema umschalten (Taste 0). */
+/** Mischschema weiterschalten (Taste 0). Reihenfolge siehe MISCH_FOLGE.
+ *
+ *  Nachgezogen werden BEIDE Spuren, nicht nur der Background: Seit es "Musik
+ *  leise" gibt, aendert ein Schemawechsel auch den Pegel der Musik. */
 function mischungUmschalten() {
   const b = block();
   if (!b) return;
-  b.mischung = (b.mischung === 'musikFront') ? 'standard' : 'musikFront';
+  const i = MISCH_FOLGE.indexOf(mischung());
+  b.mischung = MISCH_FOLGE[(i + 1) % MISCH_FOLGE.length];
   sichereSpaeter();
+  wendePegelAn('musik', 0.8);
   wendePegelAn('background', 0.8);
-  melde(b.mischung === 'musikFront' ? 'Musik Front.' : 'Standard.');
+  melde(MISCHUNGEN[b.mischung].name + '.');
 }
 
 /** Schleife der zuletzt angefassten Spur umschalten (Komma). */
@@ -1100,7 +1129,7 @@ function einSetupScreen(i) {
             stromVerwerfen('musik');
             stromVerwerfen('background');
             b.spuren = kopie(s.spuren || {});
-            b.mischung = s.mischung === 'musikFront' ? 'musikFront' : 'standard';
+            b.mischung = MISCHUNGEN[s.mischung] ? s.mischung : 'standard';
             block(); // fehlende Felder auffüllen
             sichere();
             screen.pop();

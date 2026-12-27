@@ -4,6 +4,33 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.66, 27. Dezember 2026
+
+
+Die Taste 0 kennt jetzt drei Mischschemata statt zwei
+
+Neu dazu kommt "Musik leise": Die Musikspur läuft auf 40 Prozent, der Background
+auf voller Lautstärke. Das ist der Griff für eine Szene, in der die Umgebung
+sprechen soll und die Musik nur noch darunter liegt.
+
+Die Taste 0 schaltet der Reihe nach weiter, von Standard aus:
+
+Musik Front — Musik voll, Background auf 30 Prozent.
+
+Musik leise — Musik auf 40 Prozent, Background voll.
+
+Standard — beide auf voller Lautstärke.
+
+Die Effekte auf der dritten Spur bleiben in jedem Schema unangetastet und kommen
+immer voll durch. Sie sind ja der Akzent.
+
+Beim Umschalten ziehen jetzt beide Spuren ihre Lautstärke nach. Vorher reichte
+es, den Background anzupassen, weil nur er gedämpft wurde.
+
+Das gewählte Schema gehört wie bisher zum Meisterabenteuer und wird mit ihm
+gespeichert, auch in den Setups.
+
+
 Version 1.65, 27. Dezember 2026
 
 
