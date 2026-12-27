@@ -4,6 +4,29 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.65, 27. Dezember 2026
+
+
+Ein anderer Titel startet jetzt mit einem Druck statt mit zwei
+
+Lief M1 und hast du mit den Tasten 7 oder 4 auf M2 gewechselt, musstest du die
+Taste 1 zweimal drücken: Der erste Druck hielt M1 an, erst der zweite startete M2.
+
+Jetzt gilt: Steht die Auswahl noch auf dem Titel, der gerade läuft, ist die Taste
+1 der Halt für diesen Titel — wie bisher. Steht sie auf einem anderen Titel, ist
+die Taste 1 der Startbefehl für diesen Titel, und es wird sofort hinübergeblendet.
+Der Zwischenschritt mit dem Anhalten entfällt.
+
+Das passt zur Überblendung aus der vorigen Version. Der Doppeldruck war ein Erbe
+aus der Zeit, als ein Titelwechsel noch ein harter Schnitt war und deshalb
+zwingend ein Ausblenden davor brauchte. Seit der neue Titel den alten selbst
+herausblendet, ist dieser Schritt überflüssig.
+
+Für die Stimmungsspur mit Taste 2 gilt dasselbe. Bei den Effekten mit Taste 3
+ändert sich nichts, denn ein Effekt kennt ohnehin keine Pause: Läuft er, bricht
+die Taste ihn ab, der nächste Druck beginnt wieder von vorn.
+
+
 Version 1.64, 27. Dezember 2026
 
 

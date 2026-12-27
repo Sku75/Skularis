@@ -798,9 +798,21 @@ async function playPause(key) {
   // Taste angekommen ist, auch wenn die Datei noch gelesen wird.
   const s = _slots[key];
   if (s && s.status === 'laeuft') {
-    melde(`${nummer(key, s.index)} pausiert.`);
-    stromPausieren(key);
-    return;
+    // Pausieren nur, wenn die Auswahl noch auf DEMSELBEN Titel steht. Hat der
+    // Meister inzwischen einen anderen gewaehlt (Tasten 7 und 4), ist die Taste
+    // ein Startbefehl fuer diesen Titel, kein Halt fuer den laufenden: Es wird
+    // sofort hinuebergeblendet, das Stoppen entfaellt.
+    //
+    // Vorher musste man zweimal druecken — der erste Druck hielt den laufenden
+    // Titel an, der zweite startete den neuen. Das war ein Erbe aus der Zeit, als
+    // ein Titelwechsel noch ein harter Schnitt war und deshalb zwingend ein
+    // Ausblenden davor brauchte. Seit der Ueberblendung (1.64) blendet der neue
+    // Titel den alten selbst heraus, der Zwischenschritt ist also ueberfluessig.
+    if (s.index === sp.index) {
+      melde(`${nummer(key, s.index)} pausiert.`);
+      stromPausieren(key);
+      return;
+    }
   }
   if (s && s.status === 'pause') {
     // Steht die Auswahl noch auf demselben Titel, geht es an der Stelle weiter.
