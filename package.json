@@ -1,6 +1,6 @@
 {
   "name": "skularis",
-  "version": "1.0.62",
+  "version": "1.0.63",
   "description": "Skularis — barrierefreie Ilaris-Charaktererstellung (Sephrasto-kompatibel)",
   "main": "main/main.js",
   "scripts": {
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "fast-xml-parser": "^4.5.0",
+    "koffi": "^3.5.1",
     "peerjs": "^1.5.5"
   },
   "devDependencies": {

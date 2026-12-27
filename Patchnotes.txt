@@ -4,6 +4,45 @@ Diese Datei wird laufend fortgeführt und liegt immer beim jeweiligen Programmor
 Die neueste Version steht oben. Hinweise zur Pflege stehen ganz unten.
 
 
+Version 1.63, 27. Dezember 2026
+
+
+Skularis spricht jetzt direkt mit NVDA
+
+Das ist die Lösung für das Problem, das hinter allen Reparaturversuchen der
+letzten Tage steckte: Ansagen, die ohne Fokuswechsel kommen, blieben immer wieder
+stumm. Betroffen waren die Titel im Audio-Block über den Nummernblock, die
+Tooltips mit Umschalt und Pfeil runter und die Würfelergebnisse nach dem
+Würfelgeräusch.
+
+Der Grund war der Weg, nicht das Programm. Bisher schrieb Skularis seine Ansagen
+in ein unsichtbares Feld der Seite, eine sogenannte aria-live-Region, und der
+Screenreader sollte die Änderung bemerken. Das ist eine Bitte, keine Anweisung:
+Sie hängt an NVDAs Einstellung für dynamische Inhalte, gleicher Text wie zuvor
+wird verworfen, bei zwei schnellen Meldungen gewinnt nur die letzte, und der
+Browserkern hält seinen Barrierefreiheits-Baum nicht durchgehend aktiv.
+
+Skularis bringt deshalb jetzt die kleine Bibliothek von NV Access mit, den NVDA
+Controller Client, und gibt NVDA den Text direkt. Keine Seite, kein
+Barrierefreiheits-Baum, keine Einstellung dazwischen. Die Braillezeile bekommt
+den Text auf demselben Weg. So arbeiten auch OSARA für Reaper und die
+barrierefreie Fassung von Mixxx, also Programme, bei denen die Sprachausgabe
+betriebswichtig ist.
+
+Wichtig ist dabei, was dieser Weg NICHT tut: Er fasst die Seite überhaupt nicht
+an. Er kann den Fokus nicht verschieben, keine Namen verbiegen und keine
+Fremdansage auslösen. Genau daran waren die Versuche von 1.56 bis 1.61
+zerbrochen, die alle am Fokus und an den Ansage-Regionen gezogen haben.
+
+Sollte die Bibliothek einmal fehlen oder NVDA nicht laufen, sagt Skularis
+unverändert über die bisherige Region an. Es kann also nichts schlechter werden
+als vorher.
+
+Die Bibliothek liegt im Programmordner unter vendor und ist unverändert von NV
+Access übernommen. Sie steht unter der LGPL 2.1, die die Weitergabe mit einer
+Anwendung ausdrücklich erlaubt; Lizenztext und Herkunft liegen daneben.
+
+
 Version 1.62, 27. Dezember 2026
 
 

@@ -59,6 +59,26 @@ ipcMain.handle('skularis:box-abholen', (_event, data) => boxTransfer.downloadBog
 ipcMain.handle('skularis:post-senden', (_event, data) => boxTransfer.postSenden(data.code, data.empfaenger, data.daten));
 ipcMain.handle('skularis:post-abrufen', (_event, data) => boxTransfer.postAbrufen(data.code, data.empfaenger));
 
+// Direkter Sprachkanal zu NVDA. Gibt zurueck, ob der Text abgegeben werden
+// konnte; bei false sagt der Renderer wie zuvor ueber die aria-live-Region an.
+// Einzelheiten und Begruendung in main/nvda-stimme.js.
+ipcMain.handle('skularis:sprich', (_event, data) => {
+  try {
+    return require('./nvda-stimme').sprich(data && data.text);
+  } catch {
+    return false;
+  }
+});
+
+// Zustand des Sprachkanals fuer die Diagnoseseite in den Optionen.
+ipcMain.handle('skularis:sprachkanal', () => {
+  try {
+    return require('./nvda-stimme').zustand();
+  } catch (e) {
+    return { geladen: false, nvdaLaeuft: false, grund: 'Modul nicht ladbar: ' + e.message, pfad: '' };
+  }
+});
+
 // Diagnose-Mitschnitt (still): haengt eine Zeile mit Zeitstempel an
 // <basis>/skularis-diagnose.log. Nur zum Aufspueren des Post-Ton-Problems bei
 // Reconnects; stoert das Spiel nicht (kein Ton, keine Ansage, nur Datei).

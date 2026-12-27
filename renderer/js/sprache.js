@@ -87,6 +87,44 @@ const _pendingRaf = {};
 // parallel eine Uhr; wer zuerst kommt, schreibt den Text, der andere wird
 // abgeraeumt.
 const NOTBREMSE_MS = 60;
+
+/**
+ * HAUPTWEG: Text direkt an NVDA geben, statt ihn in die aria-live-Region zu
+ * schreiben und zu hoffen, dass der Screenreader ihn bemerkt.
+ *
+ * Die Region ist nur eine Bitte an den Screenreader. Sie haengt an NVDAs
+ * Einstellung "dynamische Inhalte melden", verwirft Text, der dem vorigen
+ * gleicht, laesst bei zwei schnellen Meldungen nur die letzte durch, und
+ * Chromium haelt den Barrierefreiheits-Baum nicht immer aktiv. Deshalb blieben
+ * der Audio-Block (Nummernblock), die Tooltips und die Wurfergebnisse immer
+ * wieder stumm — also genau das, was ohne Fokuswechsel angesagt wird.
+ *
+ * Der direkte Kanal geht durch main/nvda-stimme.js an die Bibliothek von NV
+ * Access. Wichtig an ihm: Er fasst das DOM ueberhaupt nicht an. Er kann den
+ * Fokus nicht stoeren und keine Fremdansage ausloesen — darin unterscheidet er
+ * sich von allen Kniffen aus 1.56 bis 1.61, die genau daran zerbrochen sind.
+ *
+ * Klappt die Abgabe nicht (keine Bibliothek, NVDA laeuft nicht, anderer
+ * Rechner), wird der Text wie bisher in die Region geschrieben. Zum Abschalten
+ * des ganzen Weges genuegt KANAL_DIREKT = false.
+ */
+const KANAL_DIREKT = true;
+
+/**
+ * @returns {Promise<boolean>|null} null, wenn der Weg gar nicht zur Verfuegung
+ *   steht; sonst ein Versprechen auf "konnte abgegeben werden".
+ */
+function direktSprechen(text) {
+  if (!KANAL_DIREKT) return null;
+  const ipc = (typeof window !== 'undefined' && window.skularis) ? window.skularis.ipc : null;
+  if (!ipc || typeof ipc.sprich !== 'function') return null;
+  try {
+    return ipc.sprich(text);
+  } catch {
+    return null;
+  }
+}
+
 function ansagen(elId, text) {
   const el = document.getElementById(elId);
   if (!el) return;
@@ -112,6 +150,15 @@ function ansagen(elId, text) {
     cancelAnimationFrame(p.raf);
     clearTimeout(p.uhr);
     _pendingRaf[elId] = 0;
+    // Erst der direkte Weg zu NVDA. Nur wenn der nicht zur Verfuegung steht oder
+    // die Abgabe fehlschlaegt, wandert der Text in die Region. So wird nie
+    // doppelt gesprochen und nie gar nicht.
+    const abgabe = direktSprechen(text);
+    if (abgabe) {
+      const inDieRegion = () => { el.textContent = text + marker; };
+      abgabe.then((ok) => { if (!ok) inDieRegion(); }).catch(inDieRegion);
+      return;
+    }
     el.textContent = text + marker;
   };
   _pendingRaf[elId] = { raf: requestAnimationFrame(schreibe), uhr: setTimeout(schreibe, NOTBREMSE_MS) };
@@ -152,11 +199,11 @@ export function sage(text) {
  * zerbrochen: jeder dieser Griffe fasst das an, woran der Screenreader sich
  * orientiert, und erzeugte Fremdansagen ("Zum Hauptmenue", "leer").
  *
- * Seit 1.62 ist das alles wieder draussen. Der Audio-Block sagt wie jeder andere
- * Teil des Programms ueber die Region an. Damit ist der Sonderfall nicht geloest,
- * sondern nur wieder eingegrenzt: seine Ansagen koennen weiterhin einmal
- * ausbleiben. Die Loesung dafuer wird getrennt entschieden und darf den Rest des
- * Programms nicht mehr anfassen.
+ * Seit 1.62 ist das alles wieder draussen, und seit 1.63 ist der Sonderfall
+ * richtig geloest: Ansagen gehen direkt an NVDA, ohne das DOM anzufassen (siehe
+ * direktSprechen weiter oben und main/nvda-stimme.js). Diese Funktion ist
+ * deshalb nur noch ein Name fuer sage() und bleibt bestehen, damit
+ * audio-block.js unveraendert laeuft.
  */
 export function sageAmFokus(text) {
   sage(text);

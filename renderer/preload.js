@@ -51,6 +51,8 @@ contextBridge.exposeInMainWorld('skularis', {
     boxAbholen:           (code)    => ipcRenderer.invoke('skularis:box-abholen', { code }),
     postSenden:           (code, empfaenger, daten) => ipcRenderer.invoke('skularis:post-senden', { code, empfaenger, daten }),
     postAbrufen:          (code, empfaenger) => ipcRenderer.invoke('skularis:post-abrufen', { code, empfaenger }),
+    sprich:               (text)    => ipcRenderer.invoke('skularis:sprich', { text }),
+    sprachkanal:          ()        => ipcRenderer.invoke('skularis:sprachkanal'),
     diagLog:              (text)    => ipcRenderer.invoke('skularis:diag-log', { text }),
 
     onMenuAktion:       (cb) => ipcRenderer.on('skularis:menu-aktion', (_e, d) => cb(d)),

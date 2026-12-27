@@ -1,0 +1,24 @@
+NVDA Controller Client
+
+Datei:    nvdaControllerClient.dll (x64)
+Herkunft: NV Access, offizielles Paket nvda_2026.3.3_controllerClient.zip,
+          heruntergeladen am 27. Dezember 2026 von
+          https://www.nvaccess.org/files/nvda/releases/2026.3.3/nvda_2026.3.3_controllerClient.zip
+Groesse:  268.440 Bytes, unveraendert uebernommen
+Lizenz:   GNU Lesser General Public License, Version 2.1 (siehe license.txt)
+          NV Access erlaubt die Weitergabe der DLL mit der eigenen Anwendung
+          ausdruecklich. Veraendert wurde an der Bibliothek nichts.
+
+Wozu Skularis sie benutzt
+-------------------------
+Skularis spricht seine Ansagen damit direkt zu NVDA, statt sie in eine
+aria-live-Region der Seite zu schreiben und zu hoffen, dass der Screenreader sie
+bemerkt. Benutzt werden drei der vier Funktionen:
+
+  nvdaController_testIfRunning   laeuft NVDA gerade (0 heisst ja)
+  nvdaController_speakText       diesen Text sprechen
+  nvdaController_brailleMessage  diesen Text auf der Braillezeile zeigen
+
+Geladen wird sie im Hauptprozess durch main/nvda-stimme.js mit koffi. Faellt das
+Laden aus irgendeinem Grund aus, sagt Skularis wie zuvor ueber die aria-live-
+Region an; es geht also nichts kaputt, wenn diese Datei fehlt.
